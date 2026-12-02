@@ -38,9 +38,20 @@ if ($this->admin_ajax_nonce_verify()) {
                         $field_recog_key = 'custom_field';
                     }
                     switch ($field_recog_key) {
+                        case 'post_excerpt':
+                            $excerpt_limit = (int) ($field_details['characters_limit'] ?? $field_details['character_limit'] ?? 0);
+                            if ($excerpt_limit > 0 && mb_strlen(sanitize_text_field($form_data[$field_key] ?? ''), 'UTF-8') > $excerpt_limit) {
+                                $character_limit_error_message = $field_details['character_limit_error_message'] ?? '';
+                                if ($character_limit_error_message === '') {
+                                    /* translators: %d: Maximum number of characters. */
+                                    $character_limit_error_message = sprintf(__('Max characters allowed is %d', 'frontend-post-submission-manager-lite'), $excerpt_limit);
+                                }
+                                $error_flag = 1;
+                                $error_details[$field_key] = esc_html($character_limit_error_message);
+                            }
+                            break;
                         case 'post_title':
                         case 'post_content':
-                        case 'post_excerpt':
                         case 'author_name':
                         case 'author_email':
                             if (!empty($field_details['character_limit'])) {

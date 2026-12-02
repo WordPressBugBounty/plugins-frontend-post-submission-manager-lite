@@ -5,7 +5,7 @@ Tags: frontend posting, frontend post, guest posting, user post, anonymous post
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.0
-Stable tag: 1.3.5
+Stable tag: 1.3.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -107,6 +107,9 @@ Lite is intended for standard WordPress posts. Pro adds custom post type and tax
 9. Frontend Post Submission Backend Security Settings
 
 == Changelog ==
+
+= 1.3.6 =
+* Fixed an issue where frontend submissions could exceed the configured Post Excerpt character limit.
 
 = 1.3.5 =
 * Security: Prevent stored DOM-based cross-site scripting in uploader labels and messages, and block uploader markers in submitted HTML.

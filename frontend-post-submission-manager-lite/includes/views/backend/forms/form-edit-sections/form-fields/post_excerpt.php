@@ -8,13 +8,14 @@
             <div class="fpsml-field-wrap">
                 <label><?php esc_html_e('Characters Limit', 'frontend-post-submission-manager-lite'); ?></label>
                 <div class="fpsml-field">
-                    <input type="number" name="<?php echo esc_attr($field_name_prefix);?>[characters_limit]" value="<?php echo (!empty($field_details['characters_limit'])) ? intval($field_details['characters_limit']) : ''; ?>"/>
+                    <?php $excerpt_limit = $field_details['characters_limit'] ?? $field_details['character_limit'] ?? ''; ?>
+                    <input type="number" min="0" name="<?php echo esc_attr($field_name_prefix); ?>[characters_limit]" value="<?php echo $excerpt_limit === '' ? '' : (int) $excerpt_limit; ?>"/>
                 </div>
             </div>
             <div class="fpsml-field-wrap">
                 <label><?php esc_html_e('Character Limit Error Message', 'frontend-post-submission-manager-lite'); ?></label>
                 <div class="fpsml-field">
-                    <input type="text" name="form_details[form][fields][<?php echo esc_attr($field_key) ?>][character_limit_error_message]" value="<?php echo (!empty($field_details['character_limit_message'])) ? esc_attr($field_details['character_limit_message']) : ''; ?>"/>
+                    <input type="text" name="<?php echo esc_attr($field_name_prefix); ?>[character_limit_error_message]" value="<?php echo esc_attr($field_details['character_limit_error_message'] ?? ''); ?>"/>
                 </div>
             </div>
         </div>
