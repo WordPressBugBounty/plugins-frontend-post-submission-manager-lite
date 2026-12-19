@@ -36,6 +36,14 @@ if ($editor_type == 'simple') {
         'editor_height' => $editor_height,
         'editor_class' => apply_filters('fpsml_editor_class', 'fpsml-post-content-editor')
     );
+    if ($media_upload && current_user_can('upload_files')) {
+        // Initialize media before the editor can use the page hosting the form as the parent.
+        $media_args = array();
+        if (!empty($edit_post->ID) && current_user_can('edit_post', $edit_post->ID)) {
+            $media_args['post'] = $edit_post;
+        }
+        wp_enqueue_media($media_args);
+    }
     wp_editor($post_content, 'fpsml_' . $form_row->form_alias, $editor_settings);
 }
 ?>

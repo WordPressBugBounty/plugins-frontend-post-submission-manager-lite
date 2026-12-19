@@ -3,9 +3,9 @@ Contributors: wpshuffle
 Donate link: http://wpshuffle.com/
 Tags: frontend posting, frontend post, guest posting, user post, anonymous post
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 1.3.6
+Stable tag: 1.3.7
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -107,6 +107,10 @@ Lite is intended for standard WordPress posts. Pro adds custom post type and tax
 9. Frontend Post Submission Backend Security Settings
 
 == Changelog ==
+
+= 1.3.7 =
+* Fixed a permission error for Authors uploading inline images from the frontend editor with the WordPress media picker.
+* Fixed a missing Pro badge on case-sensitive servers.
 
 = 1.3.6 =
 * Fixed an issue where frontend submissions could exceed the configured Post Excerpt character limit.

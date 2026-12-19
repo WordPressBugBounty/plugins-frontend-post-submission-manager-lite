@@ -1180,7 +1180,7 @@ div#fpsml-metabox .inside {
   width: 24px;
   border-radius: -21px;
   top: -5px;
-  background: url(../images/pro.svg);
+  background: url(../images/PRO.svg);
   background-repeat: no-repeat;
   right: -4px;
 }
@@ -1194,7 +1194,7 @@ div#fpsml-metabox .inside {
   width: 24px;
   border-radius: -21px;
   top: -9px;
-  background: url(../images/pro.svg);
+  background: url(../images/PRO.svg);
   background-repeat: no-repeat;
   right: -5px;
   z-index: 999999;
@@ -1209,7 +1209,7 @@ li.fpsml-pro-feature::before {
   width: 24px;
   border-radius: -21px;
   top: -5px;
-  background: url(../images/pro.svg);
+  background: url(../images/PRO.svg);
   background-repeat: no-repeat;
   right: -4px;
 }
@@ -1223,7 +1223,7 @@ li.fpsml-pro-feature::before {
   width: 24px;
   border-radius: -21px;
   top: -5px;
-  background: url(../images/pro.svg);
+  background: url(../images/PRO.svg);
   background-repeat: no-repeat;
   right: -4px;
 }
@@ -1237,7 +1237,7 @@ a.fpsml-pro-feature-btn::before {
   width: 24px;
   border-radius: -21px;
   top: -5px;
-  background: url(../images/pro.svg);
+  background: url(../images/PRO.svg);
   background-repeat: no-repeat;
   right: -4px;
   z-index: 1;
