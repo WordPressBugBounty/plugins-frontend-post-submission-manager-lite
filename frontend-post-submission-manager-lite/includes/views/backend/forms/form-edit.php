@@ -12,8 +12,8 @@ if (empty($form_row)) {
 $form_details = (!empty($form_row->form_details)) ? $form_row->form_details : '';
 $form_details = maybe_unserialize($form_details);
 ?>
-<div class="wrap fpsml-wrap fpsml-clearfix">
-    <div class="fpsml-header fpsml-clearfix">
+<div class="wrap fpsml-wrap fpsml-form-editor-page fpsml-clearfix">
+    <div class="fpsml-header">
         <h1 class="fpsml-floatLeft">
             <?php esc_html_e('Frontend Post Submission Manager', 'frontend-post-submission-manager-lite'); ?>
             <span><?php esc_html_e('Lite', 'frontend-post-submission-manager-lite'); ?></span>
@@ -21,11 +21,11 @@ $form_details = maybe_unserialize($form_details);
 
         <div class="fpsml-add-wrap">
             <a href="javascript:void(0);" class="fpsml-button-primary fpsml-form-save" data-form='fpsml-edit-form'><?php esc_html_e('Save', 'frontend-post-submission-manager-lite'); ?></a>
-            <a href="<?php echo site_url() . '?fpsml_form_preview=true&fpsml_form_alias=' . esc_attr($form_row->form_alias) . '&_wpnonce=' . wp_create_nonce('fpsml_preview_nonce'); ?>" class="fpsml-button-primary btn-preview" target="_blank">
+            <a href="<?php echo esc_url(add_query_arg(array('fpsml_form_preview' => 'true', 'fpsml_form_alias' => rawurlencode($form_row->form_alias), '_wpnonce' => wp_create_nonce('fpsml_preview_nonce')), site_url())); ?>" class="fpsml-button-primary btn-preview" target="_blank">
                 <?php esc_html_e('Preview', 'frontend-post-submission-manager-lite'); ?>
             </a>
-            <div class="fpsml-compare-btn"><div class="compare-click">Free Vs Pro</div></div>
-            <a href="<?php echo FPSML_UPGRADE_LINK; ?>" target="_blank" class="fpsml-button-primary btn-cancel"><?php esc_html_e('Upgrade to PRO', 'frontend-post-submission-manager-lite'); ?></a>
+            <div class="fpsml-compare-btn"><button type="button" class="compare-click" aria-expanded="false"><?php esc_html_e('Free vs Pro', 'frontend-post-submission-manager-lite'); ?></button></div>
+            <a href="<?php echo esc_url($this->upgrade_url('form_editor_header')); ?>" target="_blank" class="fpsml-button-primary btn-cancel"><?php esc_html_e('Upgrade to PRO', 'frontend-post-submission-manager-lite'); ?></a>
         </div>
 
 

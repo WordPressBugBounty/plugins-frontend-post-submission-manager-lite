@@ -127,7 +127,7 @@ if (!class_exists('FPSML_Activation')) {
 
         function update_install_date() {
             if (empty(get_option('fpsml_plugin_install_date'))) {
-                update_option('fpsml_plugin_install_date', date('Y-m-d'));
+                update_option('fpsml_plugin_install_date', current_time('Y-m-d'));
             }
         }
     }

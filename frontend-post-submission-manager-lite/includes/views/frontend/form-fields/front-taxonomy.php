@@ -1,4 +1,6 @@
 <?php
+defined('ABSPATH') || exit;
+
 
 $field_key_array = explode( '|', $field_key );
 $taxonomy = end( $field_key_array );

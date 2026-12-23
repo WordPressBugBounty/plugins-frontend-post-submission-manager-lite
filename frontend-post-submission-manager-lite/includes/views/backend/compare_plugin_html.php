@@ -1,5 +1,6 @@
-<div class="fpsml-compare-panel reveal" style="display:none;" >
-    <span class="close-panel"><i class="fa fa-times" aria-hidden="true"></i></span>
+<?php defined('ABSPATH') || exit; ?>
+<div class="fpsml-compare-panel reveal" style="display:none;" role="dialog" aria-label="<?php esc_attr_e('Free vs Pro comparison', 'frontend-post-submission-manager-lite'); ?>">
+    <button type="button" class="close-panel" aria-label="<?php esc_attr_e('Close comparison', 'frontend-post-submission-manager-lite'); ?>"><i class="fa fa-times" aria-hidden="true"></i></button>
     <div class="fpsml-compare-head fpsml--flex fpsml--flex-w">
         <div class="fpsml-feat-col fpsml-inst">
         <h2>Features</h2>
@@ -56,7 +57,7 @@
 
             <div class="fpsml-feat-col">
                 
-                <p>Textfield, Textarea</p>
+                <p><?php esc_html_e('Textfield, Textarea, Select Dropdown, Checkbox, Radio Button, Email, URL', 'frontend-post-submission-manager-lite'); ?></p>
                 
             </div>
             <div class="fpsml-feat-col">
@@ -251,7 +252,7 @@
             <div class="fpsml-feat-col"> </div>
             <div class="fpsml-feat-col">
             <div class="fpsml-add-wrap">
-            <a href="<?php echo esc_url(FPSML_UPGRADE_LINK); ?>" target="_blank"><input type="button" class="fpsml-button-primary" value="<?php esc_html_e('Upgrade to PRO - $25 Lifetime Updates', 'frontend-post-submission-manager-lite'); ?>"></a>
+            <a class="fpsml-button-primary" href="<?php echo esc_url($this->upgrade_url('comparison')); ?>" target="_blank" rel="noopener"><?php esc_html_e('Upgrade to Pro', 'frontend-post-submission-manager-lite'); ?></a>
         </div>
                 
                 

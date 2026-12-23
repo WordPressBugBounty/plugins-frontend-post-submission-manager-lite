@@ -1,11 +1,11 @@
-=== Frontend Post Submission Manager Lite – Guest Post and Frontend Submission Forms ===
+=== Frontend Post Submission Manager Lite ===
 Contributors: wpshuffle
-Donate link: http://wpshuffle.com/
+Donate link: https://wpshuffle.com/?utm_source=dotorg&utm_medium=referral&utm_campaign=fpsm_discovery&utm_content=fpsm_lite_donate
 Tags: frontend posting, frontend post, guest posting, user post, anonymous post
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 1.3.7
+Stable tag: 1.3.8
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,7 +29,7 @@ After activation, the Quick Start guide points administrators through the first-
 = What Lite Includes =
 * Guest and login-required frontend forms for standard WordPress posts
 * A drag-and-drop form builder
-* Unlimited simple text and textarea custom fields
+* Unlimited text, textarea, dropdown, checkbox, radio, email, and URL custom fields
 * Five pre-designed frontend templates
 * Frontend preview and Ajax submission
 * Configurable post status, author, format, character limits, and form components
@@ -39,6 +39,8 @@ After activation, the Quick Start guide points administrators through the first-
 * Translation-ready strings and developer documentation
 
 = Privacy =
+If you enable Google reCAPTCHA or Cloudflare Turnstile, the selected provider's widget loads on the forms you configure. The plugin sends the CAPTCHA token to that provider for verification and may include the visitor's IP address. See [Google's terms](https://policies.google.com/terms) and [privacy policy](https://policies.google.com/privacy), or [Cloudflare's Turnstile terms](https://www.cloudflare.com/turnstile-terms/) and [privacy policy](https://www.cloudflare.com/privacypolicy/).
+
 When deactivating the plugin, users may optionally submit feedback. No feedback is sent unless the user chooses to submit it. If submitted, the selected reason, optional message, plugin version, WordPress version, and PHP version may be emailed to the plugin team to help improve the plugin.
 
 = Lite Is Best For =
@@ -51,7 +53,7 @@ When deactivating the plugin, users may optionally submit feedback. No feedback 
 Choose Pro for workflows beyond Lite's standard-post and simple-field scope:
 
 * Unlimited forms
-* Advanced field types, including select, checkbox, radio, date, file, URL, telephone, YouTube, hidden, and WYSIWYG fields
+* Advanced field types, including number, date, file, telephone, YouTube, hidden, and WYSIWYG fields
 * Custom post types and custom taxonomies
 * A frontend post management dashboard
 * Submission limits and advanced workflow controls
@@ -59,13 +61,13 @@ Choose Pro for workflows beyond Lite's standard-post and simple-field scope:
 * Twenty or more pre-designed templates
 * Direct image upload to the post content editor
 
-Check all Frontend Post Submission Manager premium features [here](https://wpshuffle.com/wordpress-documentations/frontend-post-submission-manager/?utm_source=dotorg&utm_campaign=check)
+Check all Frontend Post Submission Manager premium features [here](https://wpshuffle.com/wordpress-documentations/frontend-post-submission-manager/?utm_source=dotorg&utm_medium=referral&utm_campaign=check&utm_content=fpsm_lite_features)
 
 https://www.youtube.com/watch?v=2CGtfQG7RfU
 
 = Upgrade to Pro =
-* To explore Pro, please go [here](https://wpshuffle.com/wordpress-documentations/frontend-post-submission-manager/?utm_source=dotorg&utm_campaign=check)
-* To view the demo, please go [here](http://demo.wpshuffle.com/frontend-post-submission-manager)
+* To explore Pro, please go [here](https://wpshuffle.com/wordpress-documentations/frontend-post-submission-manager/?utm_source=dotorg&utm_medium=referral&utm_campaign=check&utm_content=fpsm_lite_upgrade)
+* To view the demo, please go [here](https://demo.wpshuffle.com/frontend-post-submission-manager/?utm_source=dotorg&utm_medium=referral&utm_campaign=fpsm_demo&utm_content=fpsm_lite_upgrade)
 
 == Installation ==
 
@@ -83,13 +85,16 @@ Yes. Lite includes a guest form and a login-required form, so you can choose the
 Configure one of the ready-to-use forms, then add its generated shortcode to a WordPress page.
 
 = Can I add custom fields? =
-Yes. Lite supports unlimited simple text and textarea fields. Pro adds advanced field types.
+Yes. Lite supports unlimited text, textarea, dropdown, checkbox, radio, email, and URL fields. Pro adds advanced field types such as file uploads and date pickers.
 
 = Do I need to design the form? =
 No. Lite includes five pre-designed frontend templates.
 
 = Which content types does Lite support? =
 Lite is intended for standard WordPress posts. Pro adds custom post type and taxonomy workflows.
+
+= Where can I get help with Lite? =
+Search the [WordPress.org support forum](https://wordpress.org/support/plugin/frontend-post-submission-manager-lite/) or sign in to start a topic. Include your plugin version and the steps to reproduce the issue.
 
 == Screenshots ==
 
@@ -107,6 +112,14 @@ Lite is intended for standard WordPress posts. Pro adds custom post type and tax
 9. Frontend Post Submission Backend Security Settings
 
 == Changelog ==
+
+= 1.3.8 =
+* Added dropdown, checkbox, radio, email, and URL custom fields to Lite.
+* Improved responsive layouts in the form list, form editor, and custom field controls.
+* Updated Help and About and added links to documentation and WordPress.org support.
+* Added campaign tags to relevant documentation, demo, and Pro upgrade links.
+* Fixed a stored cross-site scripting vulnerability in frontend post content. The fix also filters unsafe media attributes when displaying earlier submissions.
+* Restricted HTML for guests and users without the unfiltered_html capability. Basic formatting, links and inline images remain available. Shortcodes and standalone media URLs display as text.
 
 = 1.3.7 =
 * Fixed a permission error for Authors uploading inline images from the frontend editor with the WordPress media picker.
@@ -245,5 +258,8 @@ Lite is intended for standard WordPress posts. Pro adds custom post type and tax
 * Initial Commit to Repository
 
 == Upgrade Notice ==
+= 1.3.8 =
+Adds five custom field types and improves the admin layout. Includes a security update for frontend post submissions.
+
 = 1.3.4 =
 Adds the administrator Quick Start guide and PayPal Pro callout, and fixes onboarding overflow at 200% browser zoom.

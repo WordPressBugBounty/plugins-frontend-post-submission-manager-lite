@@ -140,12 +140,12 @@ if (!class_exists('FPSML_Shortcode')) {
                     $captcha_provider = $fpsml_library_obj->get_captcha_provider($fpsml_form_details);
                     $site_key = $fpsml_library_obj->get_captcha_site_key($fpsml_form_details);
                     if (!empty($site_key)) {
+                        $fpsml_library_obj->enqueue_captcha_script($captcha_provider);
                         ob_start();
                         ?>
                         <div class="fpsml-captcha-wrap">
                             <label><?php echo (!empty($fpsml_form_details['security']['captcha_label'])) ? esc_attr($fpsml_form_details['security']['captcha_label']) : ''; ?></label>
                             <div class="fpsml-field">
-                                <script type="text/javascript" src="<?php echo esc_url($fpsml_library_obj->get_captcha_script_url($captcha_provider)); ?>" async defer></script>
                                 <?php if ($captcha_provider === 'turnstile') { ?>
                                     <div class="cf-turnstile" data-sitekey="<?php echo esc_attr($site_key); ?>"></div>
                                 <?php } else { ?>

@@ -42,7 +42,7 @@ foreach ($form_fields as $field_key => $field_details) {
             if (empty($append_flag)) {
                 $append_flag = 1;
             }
-            if (!empty($custom_field_value)) {
+            if (!empty($custom_field_value) || $custom_field_value === '0') {
                 ?>
                 <div class="fpsml-each-display-field">
                     <label><?php echo esc_html($field_details['display_label']); ?></label>
@@ -55,18 +55,18 @@ foreach ($form_fields as $field_key => $field_details) {
                             case 'radio':
                             case 'number':
                             case 'datepicker':
-                                echo $fpsml_library_obj->sanitize_html($filterd_custom_field_value);
+                                echo wp_kses_post($filterd_custom_field_value);
                                 break;
                             case 'email':
                                 ?>
-                                <a href="mailto:<?php echo esc_attr($custom_field_value) ?>"><?php echo $fpsml_library_obj->sanitize_html($custom_field_value); ?></a>
+                                <a href="mailto:<?php echo esc_attr($custom_field_value) ?>"><?php echo wp_kses_post($custom_field_value); ?></a>
                                 <?php
                                 break;
                             case 'checkbox':
                                 if (is_array($custom_field_value)) {
                                     foreach ($custom_field_value as $c_value) {
                                         ?>
-                                        <span class="fpsml-each-checkbox-value"><?php echo $fpsml_library_obj->sanitize_html($c_value); ?></span>
+                                        <span class="fpsml-each-checkbox-value"><?php echo wp_kses_post($c_value); ?></span>
                                         <?php
                                     }
                                 }
@@ -86,22 +86,22 @@ foreach ($form_fields as $field_key => $field_details) {
                                         if (wp_attachment_is_image($media_id)) {
                                             ?>
                                             <div class="fpsml-display-each-image">
-                                                <a href="<?php echo esc_url($media_url[0]); ?>" <?php echo (!empty($field_details['open_in_new_tab'])) ? 'target="_blank"' : ''; ?>><img src="<?php echo esc_url($display_image_url[0]); ?>" alt="<?php echo get_the_title($media_id); ?>"/></a>
+                                                <a href="<?php echo esc_url($media_url[0]); ?>" <?php echo (!empty($field_details['open_in_new_tab'])) ? 'target="_blank"' : ''; ?>><img src="<?php echo esc_url($display_image_url[0]); ?>" alt="<?php echo esc_attr(get_the_title($media_id)); ?>"/></a>
                                             </div>
                                             <?php
                                         } else {
                                             ?>
-                                            <a href="<?php echo esc_url($media_url); ?>" <?php echo (!empty($field_details['open_in_new_tab'])) ? 'target="_blank"' : ''; ?>><?php echo get_the_title($media_id); ?><</a>
+                                            <a href="<?php echo esc_url($media_url); ?>" <?php echo (!empty($field_details['open_in_new_tab'])) ? 'target="_blank"' : ''; ?>><?php echo esc_html(get_the_title($media_id)); ?></a>
                                             <?php
                                         }
                                     }
                                 }
                                 break;
                             case 'url':
-                                ?><a href="<?php echo esc_url($custom_field_value); ?>" <?php echo (!empty($field_details['open_in_new_tab'])) ? 'target="_blank"' : ''; ?>><?php echo $fpsml_library_obj->sanitize_html($custom_field_value); ?></a><?php
+                                ?><a href="<?php echo esc_url($custom_field_value); ?>" <?php echo (!empty($field_details['open_in_new_tab'])) ? 'target="_blank"' : ''; ?>><?php echo wp_kses_post($custom_field_value); ?></a><?php
                                 break;
                             case 'tel':
-                                ?><a href="tel:<?php echo esc_url($custom_field_value); ?>"><?php echo $fpsml_library_obj->sanitize_html($custom_field_value); ?></a><?php
+                                ?><a href="tel:<?php echo esc_url($custom_field_value); ?>"><?php echo wp_kses_post($custom_field_value); ?></a><?php
                                 break;
                             case 'youtube':
                                 if (strpos('embed', $custom_field_value)) {

@@ -13,19 +13,37 @@ if (!class_exists('FPSML_qqUploadedFileXhr')) {
          * @return boolean TRUE on success
          */
         function save($path) {
-            $input = fopen("php://input", "r");
+            $input = fopen("php://input", "r"); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Stream the raw upload body without buffering it in memory.
+            if (false === $input) {
+                return false;
+            }
             $temp = tmpfile();
+            if (false === $temp) {
+                fclose($input); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Close the raw request stream.
+                return false;
+            }
             $realSize = stream_copy_to_stream($input, $temp);
-            fclose($input);
+            fclose($input); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Close the raw request stream.
 
             if ($realSize != $this->getSize()) {
+                fclose($temp); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Close the temporary upload stream.
                 return false;
             }
 
-            $target = fopen($path, "w");
-            fseek($temp, 0, SEEK_SET);
-            stream_copy_to_stream($temp, $target);
-            fclose($target);
+            $target = fopen($path, "w"); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Stream the validated request body to the existing upload destination.
+            if (false === $target) {
+                fclose($temp); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Close the temporary upload stream.
+                return false;
+            }
+            rewind($temp);
+            $written = stream_copy_to_stream($temp, $target);
+            fclose($temp); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Close the temporary upload stream.
+            fclose($target); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Close the destination stream.
+
+            if ($written !== $realSize) {
+                wp_delete_file($path);
+                return false;
+            }
 
             return true;
         }
@@ -54,7 +72,8 @@ if (!class_exists('FPSML_qqUploadedFileXhr')) {
          */
         function save($path) {
 
-            if (!move_uploaded_file($_FILES['qqfile']['tmp_name'], $path)) {
+            // Preserve PHP's check that the temporary source was uploaded over HTTP.
+            if (!move_uploaded_file($_FILES['qqfile']['tmp_name'], $path)) { // phpcs:ignore Generic.PHP.ForbiddenFunctions.Found -- Required for the legacy multipart upload to its preselected destination.
                 return false;
             }
             return true;
@@ -122,7 +141,7 @@ if (!class_exists('FPSML_qqUploadedFileXhr')) {
 
             if ($postSize < $this->sizeLimit || $uploadSize < $this->sizeLimit) {
                 $size = max(1, $this->sizeLimit / 1024 / 1024) . 'M';
-                die("{'error':'increase post_max_size and upload_max_filesize to $size'}");
+                wp_send_json(array('error' => 'increase post_max_size and upload_max_filesize to ' . $size));
             }
         }
 
@@ -145,7 +164,7 @@ if (!class_exists('FPSML_qqUploadedFileXhr')) {
          * Returns array('success'=>true) or array('error'=>'error message')
          */
         function handleUpload($uploadDirectory, $replaceOldFile, $upload_url) {
-            if (!is_writable($uploadDirectory)) {
+            if (!wp_is_writable($uploadDirectory)) {
                 return array('error' => esc_html__("Server error. Upload directory isn't writable.", 'frontend-post-submission-manager-lite'));
             }
 

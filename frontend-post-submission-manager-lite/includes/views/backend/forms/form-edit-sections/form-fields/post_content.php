@@ -1,3 +1,4 @@
+<?php defined('ABSPATH') || exit; ?>
 <div class="fpsml-each-form-field">
     <div class="fpsml-field-head fpsml-clearfix">
         <h3 class="fpsml-field-title"><span class="dashicons dashicons-arrow-down"></span><?php esc_html_e( 'Post Content', 'frontend-post-submission-manager-lite' ); ?></h3>
@@ -35,7 +36,7 @@
                     <div class="fpsml-field">
                         <input type="checkbox" name="<?php echo esc_attr( $field_name_prefix ); ?>[media_upload]" value="1" <?php echo (!empty( $field_details['media_upload'] )) ? 'checked="checked"' : ''; ?>/>
                         <p class="description"><?php esc_html_e( 'Please check if you want to enable the direct media upload to the post content for logged in users.', 'frontend-post-submission-manager-lite' ); ?></p>
-                        <p class="description"><?php echo __( sprintf( 'Please note that media upload button only shows if logged in user role has the upload_files capabilities. Please check %s here %s for an easy reference.', '<a href="https://wordpress.org/support/article/roles-and-capabilities/#capability-vs-role-table" target="_blank">', '</a>' ), 'frontend-post-submission-manager-lite' ); ?></p>
+                        <p class="description"><?php /* translators: %1$s: opening documentation link, %2$s: closing link. */ echo wp_kses_post(sprintf( __( 'Please note that media upload button only shows if logged in user role has the upload_files capabilities. Please check %1$s here %2$s for an easy reference.', 'frontend-post-submission-manager-lite' ), '<a href="https://wordpress.org/support/article/roles-and-capabilities/#capability-vs-role-table" target="_blank">', '</a>' )); ?></p>
                     </div>
                 </div>
                 <?php

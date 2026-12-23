@@ -1,3 +1,4 @@
+<?php defined('ABSPATH') || exit; ?>
 <div class="fpsml-form-message"></div>
 <?php
 $custom_field_type_list = FPSML_CUSTOM_FIELD_TYPE_LIST;

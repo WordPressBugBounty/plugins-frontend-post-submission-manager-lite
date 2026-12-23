@@ -1,4 +1,6 @@
 <?php
+defined('ABSPATH') || exit;
+
 $default_allowed_extensions = array('jpg', 'jpeg', 'png', 'gif', 'bmp', 'JPG', 'JPEG', 'PNG', 'BMP');
 /**
  * Filters allowed extensions for image field type

@@ -1,3 +1,4 @@
+<?php defined('ABSPATH') || exit; ?>
 <div class="fpsml-each-form-field">
     <div class="fpsml-field-head fpsml-clearfix">
         <h3 class="fpsml-field-title"><span class="dashicons dashicons-arrow-down"></span><?php esc_html_e('Post Image', 'frontend-post-submission-manager-lite'); ?></h3>
@@ -26,7 +27,7 @@
                     <?php
                     $max_upload_filesize = ini_get('upload_max_filesize');
                     ?>
-                    <p class="description"><?php esc_html_e(sprintf("Please note that the number shouldn't exceed %s. If you want to allow more than %s then please update the value in your server's php.ini file.", $max_upload_filesize, $max_upload_filesize), 'frontend-post-submission-manager-lite'); ?></p>
+                    <p class="description"><?php echo esc_html(sprintf(/* translators: %1$s: maximum upload size, shown twice. */ __('Please note that the number should not exceed %1$s. To allow more than %1$s, update the value in your server’s php.ini file.', 'frontend-post-submission-manager-lite'), $max_upload_filesize)); ?></p>
                 </div>
             </div>
             <div class="fpsml-field-wrap">

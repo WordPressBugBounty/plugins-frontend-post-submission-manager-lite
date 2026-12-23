@@ -1,7 +1,9 @@
 <?php
+defined('ABSPATH') || exit;
+
 $edit_terms_value = (!empty($edit_post_terms_id)) ? implode(',', $edit_post_terms_id) : '';
 if (!empty($field_details['auto_complete'])) {
-    $terms = get_terms($taxonomy, array('hide_empty' => 0));
+    $terms = get_terms(array('taxonomy' => $taxonomy, 'hide_empty' => 0));
     $tags = array_column($terms, 'name');
     $tags = implode(',', $tags);
     ?>

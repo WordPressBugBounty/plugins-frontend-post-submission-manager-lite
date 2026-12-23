@@ -1,3 +1,4 @@
+<?php defined('ABSPATH') || exit; ?>
 <div class="fpsml-show-fields-ref-<?php echo (!empty($show_hide_toggle_class)) ? esc_attr($show_hide_toggle_class) : esc_attr($field_key); ?> <?php echo (empty($field_details['show_on_form'])) ? 'fpsml-display-none' : ''; ?>">
     <div class="fpsml-field-wrap">
         <label><?php esc_html_e('Post Detail Display', 'frontend-post-submission-manager-lite'); ?></label>

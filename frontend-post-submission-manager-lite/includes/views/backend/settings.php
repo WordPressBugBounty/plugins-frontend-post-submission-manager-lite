@@ -11,13 +11,16 @@ $fpsml_settings = get_option('fpsml_settings');
         </h1>
         <div class="fpsml-add-wrap">
             <input type="button" value="<?php esc_html_e('Save Settings', 'frontend-post-submission-manager-lite'); ?>" class="fpsml-primary-button fpsml-form-save" data-form="fpsml-settings-form"/>
-            <a href="<?php echo admin_url('admin.php?page=fpsm'); ?>" class="fpsml-button-primary btn-cancel">Cancel</a>
+            <a href="<?php echo esc_url(admin_url('admin.php?page=fpsm')); ?>" class="fpsml-button-primary btn-cancel">Cancel</a>
             <div class="fpsml-compare-btn"><div class="compare-click">Free Vs Pro</div></div>
         </div>
     </div>
-<?php include(FPSML_PATH.'/includes/views/backend/upgrade-banner.php');?>
+<?php $this->render_upgrade_banner('settings_banner');?>
     <form class="fpsml-form fpsml-settings-form">
-        <h2 class="fpsml-floatRight"><?php esc_html_e('Global Settings', 'frontend-post-submission-manager-lite'); ?></h2>
+        <div class="fpsml-docs-heading">
+            <h2 class="fpsml-floatRight"><?php esc_html_e('Global Settings', 'frontend-post-submission-manager-lite'); ?></h2>
+            <?php echo wp_kses_post($this->resource_links('settings', 'global-settings/')); ?>
+        </div>
         <div class="fpsml-form-element-wrap">
             <div class="fpsml-field-wrap">
                 <label><?php esc_html_e('Disable Fontawesome', 'frontend-post-submission-manager-lite'); ?></label>
@@ -42,10 +45,4 @@ $fpsml_settings = get_option('fpsml_settings');
             </div>
         </div>
     </form>
-    <?php
-    global $fpsml_measurement_obj;
-    if ($fpsml_measurement_obj instanceof FPSML_Measurement) {
-        $fpsml_measurement_obj->render_settings_card();
-    }
-    ?>
 </div>

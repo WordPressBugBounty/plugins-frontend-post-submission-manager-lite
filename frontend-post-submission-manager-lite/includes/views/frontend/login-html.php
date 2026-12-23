@@ -1,4 +1,6 @@
 <?php
+defined('ABSPATH') || exit;
+
 
 $login_settings = (!empty($form_details['login'])) ? $form_details['login'] : array();
 $login_type = (!empty($login_settings['login_type'])) ? $login_settings['login_type'] : 'login_form';

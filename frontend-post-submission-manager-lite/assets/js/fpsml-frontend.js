@@ -359,6 +359,9 @@ jQuery(document).ready(function ($) {
     $('body').on('keyup', '.fpsml-front-form input[type="text"], .fpsml-front-form textarea', function () {
         $(this).closest('.fpsml-field-wrap').find('.fpsml-error').slideUp('fast');
     });
+    $('body').on('input', '.fpsml-front-form input[type="email"], .fpsml-front-form input[type="url"]', function () {
+        $(this).closest('.fpsml-field-wrap').find('.fpsml-error').slideUp('fast');
+    });
     $('body').on('click', '.fpsml-front-form input[type="checkbox"], .fpsml-front-form select,.fpsml-front-form input[type="radio"]', function () {
 
         $(this).closest('.fpsml-field-wrap').find('.fpsml-error').slideUp('fast');

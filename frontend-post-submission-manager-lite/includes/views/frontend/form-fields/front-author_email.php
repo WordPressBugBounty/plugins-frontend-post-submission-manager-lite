@@ -1,1 +1,2 @@
+<?php defined('ABSPATH') || exit; ?>
 <input type="email"  name="<?php echo esc_attr($field_key); ?>"/>

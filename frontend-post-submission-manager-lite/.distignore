@@ -1,0 +1,33 @@
+# Git
+.git
+.gitignore
+
+# GitHub
+.github
+
+# Node / build
+node_modules
+package.json
+package-lock.json
+yarn.lock
+
+# Dev tools
+phpunit.xml
+playwright.config.ts
+playwright-report
+test-results
+documentation
+tests
+tests/**
+bin
+vendor
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Unused duplicate image
+assets/images/create-submission (1).png
+
+# WordPress.org assets (handled separately)
+.wordpress-org

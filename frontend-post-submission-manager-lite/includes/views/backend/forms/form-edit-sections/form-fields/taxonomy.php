@@ -1,4 +1,6 @@
 <?php
+defined('ABSPATH') || exit;
+
 $field_key_array = explode('|', $field_key);
 $taxonomy = end($field_key_array);
 $taxonomy_details = get_taxonomy($taxonomy);
@@ -31,20 +33,20 @@ $show_hide_toggle_class = $taxonomy;
                     </select>
                 </div>
             </div>
-            <div class="fpsml-field-wrap fpsml-taxonomy-field-type-ref" <?php echo $fpsml_library_obj->display_none($field_type, 'select'); ?> data-toggle-ref="select">
+            <div class="fpsml-field-wrap fpsml-taxonomy-field-type-ref" <?php $fpsml_library_obj->display_none($field_type, 'select'); ?> data-toggle-ref="select">
                 <label><?php esc_html_e('First Option Label', 'frontend-post-submission-manager-lite'); ?></label>
                 <div class="fpsml-field">
                     <input type="text" name="<?php echo esc_attr($field_name_prefix) ?>[first_option_label]" value="<?php echo (!empty($field_details['first_option_label'])) ? esc_attr($field_details['first_option_label']) : ''; ?>"/>
                 </div>
             </div>
-            <div class="fpsml-field-wrap fpsml-taxonomy-field-type-ref" <?php echo $fpsml_library_obj->display_none($field_type, 'select'); ?> data-toggle-ref="select">
+            <div class="fpsml-field-wrap fpsml-taxonomy-field-type-ref" <?php $fpsml_library_obj->display_none($field_type, 'select'); ?> data-toggle-ref="select">
                 <label><?php esc_html_e('Multiple', 'frontend-post-submission-manager-lite'); ?></label>
                 <div class="fpsml-field">
                     <input type="checkbox" name="<?php echo esc_attr($field_name_prefix) ?>[select_multiple]" value="1" <?php echo (!empty($field_details['select_multiple'])) ? 'checked="checked"' : ''; ?>/>
-                    <p class="description"><?php esc_html_e(sprintf('Please check if you want to enable mutiple %s selection', $taxonomy_details->label), 'frontend-post-submission-manager-lite'); ?></p>
+                    <p class="description"><?php echo esc_html(sprintf(/* translators: %s: taxonomy label. */ __('Please check if you want to enable mutiple %s selection', 'frontend-post-submission-manager-lite'), $taxonomy_details->label)); ?></p>
                 </div>
             </div>
-            <div class="fpsml-field-wrap fpsml-taxonomy-field-type-ref" <?php echo $fpsml_library_obj->display_none($field_type, 'checkbox'); ?> data-toggle-ref='checkbox'>
+            <div class="fpsml-field-wrap fpsml-taxonomy-field-type-ref" <?php $fpsml_library_obj->display_none($field_type, 'checkbox'); ?> data-toggle-ref='checkbox'>
                 <label><?php esc_html_e('Display Type', 'frontend-post-submission-manager-lite'); ?></label>
                 <div class="fpsml-field">
                     <select name="<?php echo esc_attr($field_name_prefix) ?>[display_type]">
@@ -59,7 +61,7 @@ $show_hide_toggle_class = $taxonomy;
             <?php
             if ($taxonomy_details->hierarchical == 0) {
                 ?>
-                <div class="fpsml-field-wrap fpsml-taxonomy-field-type-ref" <?php echo $fpsml_library_obj->display_none($field_type, 'textfield'); ?> data-toggle-ref='textfield'>
+                <div class="fpsml-field-wrap fpsml-taxonomy-field-type-ref" <?php $fpsml_library_obj->display_none($field_type, 'textfield'); ?> data-toggle-ref='textfield'>
                     <label><?php esc_html_e('Auto Complete', 'frontend-post-submission-manager-lite'); ?></label>
                     <div class="fpsml-field">
                         <input type="checkbox" name="<?php echo esc_attr($field_name_prefix); ?>[auto_complete]" value="1" <?php echo (!empty($field_details['auto_complete'])) ? 'checked="checked"' : ''; ?>/>
@@ -69,13 +71,13 @@ $show_hide_toggle_class = $taxonomy;
             } else {
                 ?>
                 <div class="fpsml-field-wrap">
-                    <label><?php esc_html_e(sprintf('Display Child %s of ', $taxonomy_details->label), 'frontend-post-submission-manager-lite'); ?></label>
+                    <label><?php echo esc_html(sprintf(/* translators: %s: taxonomy label. */ __('Display Child %s of ', 'frontend-post-submission-manager-lite'), $taxonomy_details->label)); ?></label>
                     <div class="fpsml-field">
                         <select name="<?php echo esc_attr($field_name_prefix) ?>[child_of]">
-                            <option value=""><?php _e('None', 'frontend-post-submission-manager-lite'); ?></option>
+                            <option value=""><?php esc_html_e('None', 'frontend-post-submission-manager-lite'); ?></option>
                             <?php
                             $selected_child_of = (!empty($field_details['child_of'])) ? $field_details['child_of'] : '';
-                            $terms = get_terms($taxonomy, array('hide_empty' => 0));
+                            $terms = get_terms(array('taxonomy' => $taxonomy, 'hide_empty' => 0));
                             $terms_hierarchy = array();
                             $fpsml_library_obj->sort_terms_hierarchicaly($terms, $terms_hierarchy);
                             if (count($terms_hierarchy) > 0) {
@@ -85,7 +87,7 @@ $show_hide_toggle_class = $taxonomy;
                                 );
                                 $option = $fpsml_library_obj->print_terms_as_option($args);
                             }
-                            echo $fpsml_library_obj->sanitize_html($option);
+                            echo wp_kses($option ?? '', array('option' => array('value' => true, 'selected' => true)));
                             ?>
                         </select>
                     </div>
@@ -93,20 +95,20 @@ $show_hide_toggle_class = $taxonomy;
 
             <?php } ?>
             <div class="fpsml-field-wrap">
-                <label><?php esc_html_e(sprintf('Exclude %s', $taxonomy_details->label), 'frontend-post-submission-manager-lite'); ?></label>
+                <label><?php echo esc_html(sprintf(/* translators: %s: taxonomy label. */ __('Exclude %s', 'frontend-post-submission-manager-lite'), $taxonomy_details->label)); ?></label>
                 <div class="fpsml-field">
                     <input type="text" name="<?php echo esc_attr($field_name_prefix) ?>[exclude_terms]" value="<?php echo (!empty($field_details['exclude_terms'])) ? esc_attr($field_details['exclude_terms']) : ''; ?>"/>
-                    <p class="description"><?php esc_html_e(sprintf('Please enter the slug of the %s separated by comma(,) which you want to exclude from displaying.', $taxonomy_details->label), 'frontend-post-submission-manager-lite'); ?></p>
+                    <p class="description"><?php echo esc_html(sprintf(/* translators: %s: taxonomy label. */ __('Please enter the slug of the %s separated by comma(,) which you want to exclude from displaying.', 'frontend-post-submission-manager-lite'), $taxonomy_details->label)); ?></p>
                 </div>
             </div>
             <div class="fpsml-field-wrap">
-                <label><?php esc_html_e(sprintf('Auto assign %s ', $taxonomy_details->label), 'frontend-post-submission-manager-lite'); ?></label>
+                <label><?php echo esc_html(sprintf(/* translators: %s: taxonomy label. */ __('Auto assign %s ', 'frontend-post-submission-manager-lite'), $taxonomy_details->label)); ?></label>
                 <div class="fpsml-field">
                     <select name="<?php echo esc_attr($field_name_prefix) ?>[auto_assign][]" multiple="multiple">
-                        <option value=""><?php _e('None', 'frontend-post-submission-manager-lite'); ?></option>
+                        <option value=""><?php esc_html_e('None', 'frontend-post-submission-manager-lite'); ?></option>
                         <?php
                         $selected_auto_assign = (!empty($field_details['auto_assign'])) ? $field_details['auto_assign'] : '';
-                        $terms = get_terms($taxonomy, array('hide_empty' => 0));
+                        $terms = get_terms(array('taxonomy' => $taxonomy, 'hide_empty' => 0));
                         $terms_hierarchy = array();
                         $fpsml_library_obj->sort_terms_hierarchicaly($terms, $terms_hierarchy);
                         if (count($terms_hierarchy) > 0) {
@@ -116,10 +118,10 @@ $show_hide_toggle_class = $taxonomy;
                             );
                             $option = $fpsml_library_obj->print_terms_as_option($args);
                         }
-                        echo $fpsml_library_obj->sanitize_html($option);
+                        echo wp_kses($option ?? '', array('option' => array('value' => true, 'selected' => true)));
                         ?>
                     </select>
-                    <p class="description"><?php esc_html_e(sprintf('Please choose the %s that you want to assign explicitly. Please use control or command key to select multiple options.', $taxonomy_details->label), 'frontend-post-submission-manager-lite'); ?></p>
+                    <p class="description"><?php echo esc_html(sprintf(/* translators: %s: taxonomy label. */ __('Please choose the %s that you want to assign explicitly. Please use control or command key to select multiple options.', 'frontend-post-submission-manager-lite'), $taxonomy_details->label)); ?></p>
                 </div>
             </div>
         </div>

@@ -1,11 +1,13 @@
-<?php include(FPSML_PATH . '/includes/views/backend/upgrade-banner.php'); ?>
+<?php
+defined('ABSPATH') || exit;
+ $this->render_upgrade_banner('form_editor_banner'); ?>
 
 <div class="fpsml-shortcode-wrapper">
     <div class="fpsml-field-wrap fpsml-shortcode-common">
         <label><?php esc_html_e('Form Shortcode', 'frontend-post-submission-manager-lite') ?></label>
-        <div class="fpsml-field">
+        <div class="fpsml-field fpsml-shortcode-control">
             <span class="fpsml-shortcode-preview">[fpsm alias="<?php echo esc_attr($form_row->form_alias); ?>"]</span>
-            <span class="fpsml-clipboard-copy"><i class="fas fa-clipboard-list"></i></span>
+            <button type="button" class="fpsml-clipboard-copy" aria-label="<?php esc_attr_e('Copy form shortcode', 'frontend-post-submission-manager-lite'); ?>"><i class="fas fa-clipboard-list" aria-hidden="true"></i></button>
         </div>
     </div>
     <?php if ($form_row->form_type == 'login_require') { ?>
@@ -17,6 +19,7 @@
             </div>
         </div>
     <?php } ?>
+    <?php echo wp_kses_post($this->resource_links('form_editor')); ?>
 </div>
 
 <div class="fpsml-form-nav-wrap">

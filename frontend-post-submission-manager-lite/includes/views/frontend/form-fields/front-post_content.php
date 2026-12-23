@@ -5,7 +5,7 @@ $post_content = (!empty($edit_post)) ? $edit_post->post_content : '';
 $editor_height = (!empty($field_details['editor_height'])) ? intval($field_details['editor_height']) : '';
 if ($editor_type == 'simple') {
 ?>
-    <textarea name="<?php echo esc_attr($field_key); ?>" <?php echo (!empty($editor_height)) ? 'style="height:' . $editor_height . 'px"' : ''; ?>><?php echo $fpsml_library_obj->sanitize_html($post_content); ?></textarea>
+    <textarea name="<?php echo esc_attr($field_key); ?>" <?php if (!empty($editor_height)) : ?>style="height:<?php echo esc_attr(absint($editor_height)); ?>px"<?php endif; ?>><?php echo esc_textarea($post_content); ?></textarea>
 <?php
 } else {
     switch ($editor_type) {

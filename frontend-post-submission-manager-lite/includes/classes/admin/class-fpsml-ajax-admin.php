@@ -57,6 +57,18 @@ if (!class_exists('FPSML_Ajax_Admin')) {
                 $post_type = $form_data['post_type'];
                 $form_type = $form_data['form_type'];
                 $form_status = (!empty($form_data['form_status'])) ? 1 : 0;
+                foreach ($form_data['form_details']['form']['fields'] ?? array() as $field_key => $field_details) {
+                    if (!$fpsml_library_obj->is_custom_field_key($field_key) || empty($field_details['show_on_form']) || !FPSML_Library::is_choice_custom_field($field_details['field_type'] ?? '')) {
+                        continue;
+                    }
+
+                    $values = array_column(FPSML_Library::get_custom_field_options($field_details), 'value');
+                    if (!$values || count($values) !== count(array_unique($values))) {
+                        /* translators: %s: custom field label. */
+                        $message = sprintf(__('Add at least one option and use unique option values for %s.', 'frontend-post-submission-manager-lite'), $field_details['field_label'] ?? $field_key);
+                        die(wp_json_encode(array('status' => 403, 'message' => esc_html($message))));
+                    }
+                }
                 if (empty($form_title) || empty($form_alias)) {
                     $response['status'] = 403;
                     $response['message'] = esc_html__('Form title or Alias cannot be empty.', 'frontend-post-submission-manager-lite');

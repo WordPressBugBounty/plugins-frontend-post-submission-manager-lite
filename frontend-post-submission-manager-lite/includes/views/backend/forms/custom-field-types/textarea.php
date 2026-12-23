@@ -1,4 +1,6 @@
 <?php
+defined('ABSPATH') || exit;
+
 include(FPSML_PATH . '/includes/views/backend/forms/form-edit-sections/form-fields/common-fields.php');
 ?>
 <div class="fpsml-show-fields-ref-<?php echo (!empty($show_hide_toggle_class)) ? esc_attr($show_hide_toggle_class) : esc_attr($field_key); ?> <?php echo (empty($field_details['show_on_form'])) ? 'fpsml-display-none' : ''; ?>">

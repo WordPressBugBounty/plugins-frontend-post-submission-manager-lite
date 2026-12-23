@@ -1,3 +1,4 @@
+<?php defined('ABSPATH') || exit; ?>
 <div class="fpsml-settings-each-section fpsml-display-none" data-tab="notification">
     <div class="fpsml-each-form-field">
         <div class="fpsml-field-head fpsml-clearfix">
@@ -40,7 +41,7 @@
                 <div class="fpsml-field-wrap">
                     <label><?php esc_html_e('Message', 'frontend-post-submission-manager-lite'); ?></label>
                     <div class="fpsml-field">
-                        <textarea name="form_details[notification][admin][notification_message]"><?php echo (!empty($form_details['notification']['admin']['notification_message'])) ? $fpsml_library_obj->output_converting_br($form_details['notification']['admin']['notification_message']) : $fpsml_library_obj->default_admin_notification(); ?></textarea>
+                        <textarea name="form_details[notification][admin][notification_message]"><?php echo esc_textarea((!empty($form_details['notification']['admin']['notification_message'])) ? $fpsml_library_obj->output_converting_br($form_details['notification']['admin']['notification_message']) : $fpsml_library_obj->default_admin_notification()); ?></textarea>
                         <p class="description"><?php esc_html_e('Please use [post_title],[post_admin_link] to replace it with the submitted post title and post admin link in the post submission admin notification email message.', 'frontend-post-submission-manager-lite'); ?></p>
                     </div>
                 </div>
@@ -82,7 +83,7 @@
                 <div class="fpsml-field-wrap">
                     <label><?php esc_html_e('Message', 'frontend-post-submission-manager-lite'); ?></label>
                     <div class="fpsml-field">
-                        <textarea name="form_details[notification][post_publish][notification_message]"><?php echo (!empty($form_details['notification']['post_publish']['notification_message'])) ? $fpsml_library_obj->output_converting_br($form_details['notification']['post_publish']['notification_message']) : $fpsml_library_obj->default_publish_notification(); ?></textarea>
+                        <textarea name="form_details[notification][post_publish][notification_message]"><?php echo esc_textarea((!empty($form_details['notification']['post_publish']['notification_message'])) ? $fpsml_library_obj->output_converting_br($form_details['notification']['post_publish']['notification_message']) : $fpsml_library_obj->default_publish_notification()); ?></textarea>
                         <p class="description"><?php esc_html_e('Please use [author_name],[post_title],[post_link] to replace with the approved post\'s author name, post title and post frontend link in the post publish email message.', 'frontend-post-submission-manager-lite'); ?></p>
                     </div>
                 </div>
@@ -96,7 +97,7 @@
         </div>
         <div class="fpsml-field-body fpsml-display-none">
             <div class="fpsml-add-wrap">
-                <a href="<?php echo esc_url(FPSML_UPGRADE_LINK); ?>" target="_blank"><input type="button" class="fpsml-button-primary" value="<?php esc_html_e('Upgrade to PRO', 'frontend-post-submission-manager-lite'); ?>"></a>
+                <a href="<?php echo esc_url($this->upgrade_url('notification_submit')); ?>" target="_blank"><input type="button" class="fpsml-button-primary" value="<?php esc_html_e('Upgrade to PRO', 'frontend-post-submission-manager-lite'); ?>"></a>
             </div>
         </div>
     </div>
@@ -106,7 +107,7 @@
         </div>
         <div class="fpsml-field-body fpsml-display-none">
             <div class="fpsml-add-wrap">
-                <a href="<?php echo esc_url(FPSML_UPGRADE_LINK); ?>" target="_blank"><input type="button" class="fpsml-button-primary" value="<?php esc_html_e('Upgrade to PRO', 'frontend-post-submission-manager-lite'); ?>"></a>
+                <a href="<?php echo esc_url($this->upgrade_url('notification_trash')); ?>" target="_blank"><input type="button" class="fpsml-button-primary" value="<?php esc_html_e('Upgrade to PRO', 'frontend-post-submission-manager-lite'); ?>"></a>
             </div>
         </div>
     </div>

@@ -20,8 +20,13 @@ if (!class_exists('FPSML_Init')) {
             do_action('fpsml_init');
             load_plugin_textdomain('frontend-post-submission-manager-lite', false, FPSML_LANGAUGE_PATH);
             $custom_field_type_list = array(
-                'textfield' => array('label' => esc_html__('Texfield', 'frontend-post-submission-manager-lite'), 'icon' => 'fas fa-edit'),
+                'textfield' => array('label' => esc_html__('Textfield', 'frontend-post-submission-manager-lite'), 'icon' => 'fas fa-edit'),
                 'textarea' => array('label' => esc_html__('Textarea', 'frontend-post-submission-manager-lite'), 'icon' => 'fas fa-expand'),
+                'select' => array('label' => esc_html__('Select Dropdown', 'frontend-post-submission-manager-lite'), 'icon' => 'far fa-caret-square-down'),
+                'checkbox' => array('label' => esc_html__('Checkbox', 'frontend-post-submission-manager-lite'), 'icon' => 'far fa-check-square'),
+                'radio' => array('label' => esc_html__('Radio Button', 'frontend-post-submission-manager-lite'), 'icon' => 'far fa-dot-circle'),
+                'email' => array('label' => esc_html__('Email', 'frontend-post-submission-manager-lite'), 'icon' => 'fas fa-envelope'),
+                'url' => array('label' => esc_html__('URL', 'frontend-post-submission-manager-lite'), 'icon' => 'fas fa-globe-asia'),
             );
             /**
              * Filters custom field type list

@@ -45,7 +45,7 @@ $form_alias_class = 'fpsml-alias-' . $form_row->form_alias;
                             include(FPSML_PATH . '/includes/views/frontend/form-fields/front-' . $field_file);
                             if (!empty($field_details['field_note'])) {
                                 ?>
-                                <div class="fpsml-field-note"><?php echo $fpsml_library_obj->sanitize_html($field_details['field_note']); ?></div>
+                                <div class="fpsml-field-note"><?php echo wp_kses_post($field_details['field_note']); ?></div>
                                 <?php
                             }
                             ?>
@@ -64,13 +64,13 @@ $form_alias_class = 'fpsml-alias-' . $form_row->form_alias;
         $captcha_provider = $fpsml_library_obj->get_captcha_provider($form_details);
         $site_key = $fpsml_library_obj->get_captcha_site_key($form_details);
         if (!empty($site_key)) {
+            $fpsml_library_obj->enqueue_captcha_script($captcha_provider);
             ?>
 
             <div class="fpsml-field-wrap fpsml-captcha-field" data-field-key="captcha">
                 <label><?php echo (!empty($form_details['security']['captcha_label'])) ? esc_attr($form_details['security']['captcha_label']) : ''; ?></label>
                 <div class="fpsml-field">
                     <div data-field-key="security">
-                        <script type="text/javascript" src="<?php echo esc_url($fpsml_library_obj->get_captcha_script_url($captcha_provider)); ?>" async defer></script>
                         <?php if ($captcha_provider === 'turnstile') { ?>
                             <div class="cf-turnstile" data-sitekey="<?php echo esc_attr($site_key); ?>"></div>
                         <?php } else { ?>
@@ -92,7 +92,7 @@ $form_alias_class = 'fpsml-alias-' . $form_row->form_alias;
     <div class="fpsml-field-wrap fpsml-has-submit-btn">
         <div class="fpsml-field">
             <input type="submit" value="<?php echo (!empty($form_details['form']['submit_button_label'])) ? esc_attr($form_details['form']['submit_button_label']) : esc_html__('Submit', 'frontend-post-submission-manager-lite'); ?>"/>
-            <img src="<?php echo FPSML_URL . '/assets/images/ajax-loader-front.gif'; ?>" class="fpsml-ajax-loader"/>
+            <img src="<?php echo esc_url(FPSML_URL . '/assets/images/ajax-loader-front.gif'); ?>" class="fpsml-ajax-loader"/>
         </div>
     </div>
     <div class="fpsml-form-message fpsml-display-none"></div>

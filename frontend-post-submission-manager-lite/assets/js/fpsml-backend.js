@@ -380,6 +380,19 @@ jQuery(document).ready(function ($) {
         }
     });
 
+    $('body').on('click', '.fpsml-choice-settings .fpsml-add-option-trigger', function () {
+        var settings = $(this).closest('.fpsml-choice-settings');
+        var row = settings.find('.fpsml-choice-option-template')[0].content.cloneNode(true);
+        var options = settings.find('.fpsml-dropdown-list-wrap');
+        options.append(row).find('.fpsml-each-dropdown').last().find('input').first().trigger('focus');
+    });
+
+    $('body').on('click', '.fpsml-choice-settings .fpsml-delete-dropdown-trigger', function () {
+        var settings = $(this).closest('.fpsml-choice-settings');
+        $(this).closest('.fpsml-each-dropdown').remove();
+        settings.find('.fpsml-add-option-trigger').trigger('focus');
+    });
+
     
     /**
      * Radio button checked trigger
@@ -410,10 +423,9 @@ jQuery(document).ready(function ($) {
     
     $('body').on('click', '.fpsml-custom-field-type-trigger-btn', function () {
         var field_type = $(this).data('field-type');
-        $('#fpsml-custom-field-type option').removeAttr('selected');
-        $('#fpsml-custom-field-type option[value="' + field_type + '"]').attr('selected', 'selected');
-        $('.fpsml-custom-field-type-trigger-btn').removeClass('btn-selected');
-        $(this).addClass('btn-selected');
+        $('#fpsml-custom-field-type').val(field_type);
+        $('.fpsml-custom-field-type-trigger-btn').removeClass('btn-selected').attr('aria-pressed', 'false');
+        $(this).addClass('btn-selected').attr('aria-pressed', 'true');
     });
     $('.fpsml-edit-form').areYouSure(
             {
@@ -479,14 +491,30 @@ jQuery(document).ready(function ($) {
         $(this).parent().find('input[type="text"]').removeAttr('readonly');
     });
 
-    $(".compare-click").click(function () {
-        $(".fpsml-compare-panel").toggle();
-        $(".fpsml-wrap").toggleClass("fpsml-compare-overlay");
-      });
-      $(".close-panel").click(function () {
-        $(".fpsml-compare-panel").hide(); 
-         $(".fpsml-wrap").removeClass("fpsml-compare-overlay");
-      });
+    var comparisonTrigger;
+    var comparisonPanel = $('.fpsml-compare-panel');
+    function closeComparison() {
+        comparisonPanel.hide();
+        $('.fpsml-wrap').removeClass('fpsml-compare-overlay');
+        if (comparisonTrigger) {
+            comparisonTrigger.attr('aria-expanded', 'false').trigger('focus');
+        }
+    }
+    $('.compare-click').on('click', function () {
+        if (comparisonPanel.is(':visible')) {
+            closeComparison();
+            return;
+        }
+        comparisonTrigger = $(this).attr('aria-expanded', 'true');
+        comparisonPanel.show().find('.close-panel').trigger('focus');
+        $('.fpsml-wrap').addClass('fpsml-compare-overlay');
+    });
+    comparisonPanel.on('click', '.close-panel', closeComparison);
+    $(document).on('keydown', function (event) {
+        if (event.key === 'Escape' && comparisonPanel.is(':visible')) {
+            closeComparison();
+        }
+    });
 
     $(".fpsml-faq-question").click(function () {
 

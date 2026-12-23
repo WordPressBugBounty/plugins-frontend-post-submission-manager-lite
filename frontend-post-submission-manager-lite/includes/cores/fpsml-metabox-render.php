@@ -13,7 +13,7 @@ if (!empty($fpsml_form_alias)) {
     ?>
     <div class="fpsml-field-wrap">
         <label><?php esc_html_e('Frontend Form', 'frontend-post-submission-manager-lite'); ?></label>
-        <div class="fpsml-field"><a href="<?php echo admin_url('admin.php?page=fpsm&action=edit_form&form_id=' . $form_row->form_id); ?>" target="_blank" class="button-secondary"><?php echo esc_html($form_row->form_title); ?></a></div>
+        <div class="fpsml-field"><a href="<?php echo esc_url(admin_url('admin.php?page=fpsm&action=edit_form&form_id=' . $form_row->form_id)); ?>" target="_blank" class="button-secondary"><?php echo esc_html($form_row->form_title); ?></a></div>
     </div>
     <?php
     $form_details = maybe_unserialize($form_row->form_details);
@@ -53,79 +53,15 @@ if (!empty($fpsml_form_alias)) {
                                 <?php
                                 break;
                             case 'select':
-                                ?>
-                                <select name="<?php echo esc_attr($custom_field_name); ?>">
-                                    <?php
-                                    if (!empty($field_details['options'])) {
-                                        foreach ($field_details['options'] as $option_count => $option) {
-                                            ?>
-                                            <option value="<?php echo esc_attr($field_details['values'][$option_count]) ?>" <?php echo ($custom_field_value == $field_details['values'][$option_count]) ? 'selected="selected"' : ''; ?>><?php echo esc_html($option); ?></option>
-                                            <?php
-                                        }
-                                    }
-                                    ?>
-                                </select>
-                                <?php
-                                break;
                             case 'checkbox':
-                                $display_type = $field_details['display_type'];
-                                $display_class = 'fpsml-checkbox-' . $display_type;
-                                $custom_field_value = (empty($custom_field_value)) ? array() : $custom_field_value;
-                                ?>
-                                <div class="fpsml-checkbox-list-wrap <?php echo esc_attr($display_class); ?>">
-                                    <?php
-                                    if (!empty($field_details['options'])) {
-                                        foreach ($field_details['options'] as $option_count => $option) {
-                                            $attr_id = 'fpsml-' . $custom_field_meta_key . '-' . $option_count;
-                                            ?>
-                                            <div class="fpsml-checkbox">
-                                                <input class="fpsml-disable-checkbox-toggle" type="checkbox" name="<?php echo esc_attr($custom_field_name); ?>[]" value="<?php echo esc_attr($field_details['values'][$option_count]); ?>" <?php echo (in_array($field_details['values'][$option_count], $custom_field_value)) ? 'checked="checked"' : ''; ?> id="<?php echo esc_attr($attr_id); ?>"/>
-                                                <label for="<?php echo esc_attr($attr_id); ?>"><?php echo esc_html($option); ?></label>
-                                            </div>
-                                            <?php
-                                        }
-                                    }
-                                    ?>
-                                </div>
-                                <?php
-                                break;
                             case 'radio':
-                                ?>
-                                <?php
-                                $display_type = $field_details['display_type'];
-                                $display_class = 'fpsml-radio-' . $display_type;
-                                ?>
-                                <div class="fpsml-checkbox-list-wrap <?php echo esc_attr($display_class); ?>">
-                                    <?php
-                                    if (!empty($field_details['options'])) {
-                                        ?>
-
-                                        <?php
-                                        foreach ($field_details['options'] as $option_count => $option) {
-                                            $attr_id = 'fpsml-' . $custom_field_meta_key . '-' . $option_count;
-                                            ?>
-                                            <div class="fpsml-radio">
-                                                <input type="radio" name="<?php echo esc_attr($custom_field_name); ?>" value="<?php echo esc_attr($field_details['values'][$option_count]); ?>" <?php checked($custom_field_value, $field_details['values'][$option_count]); ?> id="<?php echo esc_attr($attr_id); ?>"/>
-                                                <label for="<?php echo esc_attr($attr_id); ?>"><?php echo esc_html($option); ?></label>
-                                            </div>
-                                            <?php
-                                        }
-                                        ?>
-
-                                        <?php
-                                    }
-                                    ?>
-                                </div>
-                                <?php
+                            case 'email':
+                            case 'url':
+                                include FPSML_PATH . '/includes/views/frontend/form-fields/custom-field-types/front-basic.php';
                                 break;
                             case 'number':
                                 ?>
                                 <input type="number" name="<?php echo esc_attr($custom_field_name); ?>" min="<?php echo esc_attr($field_details['min_limit']); ?>" max="<?php echo esc_attr($field_details['max_limit']); ?>" value="<?php echo esc_attr($custom_field_value); ?>"/>
-                                <?php
-                                break;
-                            case 'email':
-                                ?>
-                                <input type="email" name="<?php echo esc_attr($custom_field_name); ?>" value="<?php echo esc_attr($custom_field_value); ?>"/>
                                 <?php
                                 break;
                             case 'datepicker':
@@ -158,7 +94,7 @@ if (!empty($fpsml_form_alias)) {
                                             ?>
                                             <div class="fpsml-file-preview-row">
                                                 <span class="fpsml-file-preview-column"><img src="<?php echo esc_url($media_thumbnail_url[0]); ?>"/></span>
-                                                <span class="fpsml-file-preview-column"><?php echo get_the_title($media_id); ?></span>
+                                                <span class="fpsml-file-preview-column"><?php echo esc_html(get_the_title($media_id)); ?></span>
                                                 <span class="fpsml-file-preview-column"><?php echo esc_html($fpsml_library_obj->get_attachment_filesize($media_id)); ?></span>
                                                 <span class="fpsml-file-preview-column"><input type="button" class="fpsml-media-remove-button" data-media-id='<?php echo intval($media_id); ?>' value="<?php esc_html_e('Remove', 'frontend-post-submission-manager-lite'); ?>"/></span>
                                             </div>
@@ -168,11 +104,6 @@ if (!empty($fpsml_form_alias)) {
                                     ?>
                                     <input type="hidden" name="<?php echo esc_attr($custom_field_name); ?>" value="<?php echo esc_attr($custom_field_value); ?>" class="fpsml-fileuploader-value"/>
                                 </div>
-                                <?php
-                                break;
-                            case 'url':
-                                ?>
-                                <input type="url" name="<?php echo esc_attr($custom_field_name); ?>" value="<?php echo esc_url($custom_field_value); ?>"/>
                                 <?php
                                 break;
                             case 'tel':

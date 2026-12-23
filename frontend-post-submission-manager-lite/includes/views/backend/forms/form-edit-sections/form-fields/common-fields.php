@@ -1,3 +1,4 @@
+<?php defined('ABSPATH') || exit; ?>
 <div class="fpsml-field-wrap">
     <label><?php esc_html_e('Show on form', 'frontend-post-submission-manager-lite'); ?></label>
     <div class="fpsml-field">
@@ -26,7 +27,7 @@
     <div class="fpsml-field-wrap">
         <label><?php esc_html_e('Field Note', 'frontend-post-submission-manager-lite'); ?></label>
         <div class="fpsml-field">
-            <textarea name="<?php echo esc_attr($field_name_prefix); ?>[field_note]"><?php echo (!empty($field_details['field_note'])) ? $fpsml_library_obj->sanitize_html($field_details['field_note']) : ''; ?></textarea>
+            <textarea name="<?php echo esc_attr($field_name_prefix); ?>[field_note]"><?php echo esc_textarea((!empty($field_details['field_note'])) ? $fpsml_library_obj->sanitize_html($field_details['field_note']) : ''); ?></textarea>
             <p class="description"><?php esc_html_e('This note will show just below the field. Pleaes leave blank if you don\'t want to display the field note.', 'frontend-post-submission-manager-lite'); ?></p>
         </div>
     </div>

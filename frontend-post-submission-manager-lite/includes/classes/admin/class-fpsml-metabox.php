@@ -11,7 +11,7 @@ if (!class_exists('FPSML_Metabox')) {
         }
 
         function register_fpsml_metabox() {
-            add_meta_box('fpsml-metabox', esc_html__('Frontend Post Submission Manager'), array($this, 'render_fpsml_metabox'));
+            add_meta_box('fpsml-metabox', esc_html__('Frontend Post Submission Manager', 'frontend-post-submission-manager-lite'), array($this, 'render_fpsml_metabox'));
         }
 
         function render_fpsml_metabox($post) {
@@ -19,7 +19,7 @@ if (!class_exists('FPSML_Metabox')) {
         }
 
         function save_fpsml_metabox($post_id, $post) {
-            if (empty($_POST['fpsml_metabox_nonce_field']) || empty($_POST['fpsml_custom_fields'])) {
+            if (empty($_POST['fpsml_metabox_nonce_field']) || empty($_POST['fpsml_included_custom_fields']) || !is_array($_POST['fpsml_included_custom_fields'])) {
                 return;
             }
             if (!wp_verify_nonce($_POST['fpsml_metabox_nonce_field'], 'fpsml_metabox_nonce')) {
@@ -40,9 +40,27 @@ if (!class_exists('FPSML_Metabox')) {
                 return;
             }
             global $fpsml_library_obj;
-            $fpsml_custom_fields = $fpsml_library_obj->sanitize_array($_POST['fpsml_custom_fields']);
+            $submitted_fields = $_POST['fpsml_custom_fields'] ?? array();
+            if (!is_array($submitted_fields)) {
+                return;
+            }
+            $fpsml_custom_fields = $fpsml_library_obj->sanitize_array($submitted_fields);
             $fpsml_included_custom_fields = $fpsml_library_obj->sanitize_array($_POST['fpsml_included_custom_fields']);
+            $form_alias = get_post_meta($post_id, '_fpsml_form_alias', true);
+            $form_row = $form_alias ? $fpsml_library_obj->get_form_row_by_alias($form_alias) : null;
+            $form_details = $form_row ? maybe_unserialize($form_row->form_details) : array();
             foreach ($fpsml_included_custom_fields as $custom_field_key) {
+                if (!is_string($custom_field_key)) {
+                    continue;
+                }
+                $field_details = $form_details['form']['fields']['_custom_field|' . $custom_field_key] ?? array();
+                if (FPSML_Library::is_basic_custom_field($field_details['field_type'] ?? '')) {
+                    $value = FPSML_Library::validate_basic_custom_field(wp_unslash($submitted_fields[$custom_field_key] ?? ''), $field_details);
+                    if (!is_wp_error($value)) {
+                        update_post_meta($post_id, $custom_field_key, wp_slash($value));
+                    }
+                    continue;
+                }
                 $custom_field_value = (isset($fpsml_custom_fields[$custom_field_key])) ? $fpsml_custom_fields[$custom_field_key] : '';
                 update_post_meta($post_id, $custom_field_key, $custom_field_value);
             }

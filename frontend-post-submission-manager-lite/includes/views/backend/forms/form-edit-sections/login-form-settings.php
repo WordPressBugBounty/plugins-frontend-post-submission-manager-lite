@@ -56,7 +56,7 @@ $login_form_settings = (!empty($form_details['login'])) ? $form_details['login']
         <div class="fpsml-field-wrap">
             <label><?php esc_html_e('Login Note', 'frontend-post-submission-manager-lite'); ?></label>
             <div class="fpsml-field">
-                <textarea name="form_details[login][login_note]"> <?php echo (!empty($login_form_settings['login_note'])) ? $fpsml_library_obj->sanitize_html($login_form_settings['login_note']) : ''; ?></textarea>
+                <textarea name="form_details[login][login_note]"> <?php echo esc_textarea((!empty($login_form_settings['login_note'])) ? $fpsml_library_obj->sanitize_html($login_form_settings['login_note']) : ''); ?></textarea>
             </div>
         </div>
         <div class="fpsml-field-wrap">
@@ -71,14 +71,14 @@ $login_form_settings = (!empty($form_details['login'])) ? $form_details['login']
         <div class="fpsml-field-wrap">
             <label><?php esc_html_e('Login Message', 'frontend-post-submission-manager-lite'); ?></label>
             <div class="fpsml-field">
-                <textarea name="form_details[login][login_message]"><?php echo (!empty($login_form_settings['login_message'])) ? $fpsml_library_obj->sanitize_html($login_form_settings['login_message']) : ''; ?></textarea>
+                <textarea name="form_details[login][login_message]"><?php echo esc_textarea((!empty($login_form_settings['login_message'])) ? $fpsml_library_obj->sanitize_html($login_form_settings['login_message']) : ''); ?></textarea>
 
             </div>
         </div>
         <div class="fpsml-field-wrap">
             <label><?php esc_html_e('Login Link Label', 'frontend-post-submission-manager-lite'); ?></label>
             <div class="fpsml-field">
-                <input type="text" name="form_details[login][login_link_label]" value="<?php echo (!empty($login_form_settings['login_link_label'])) ? $fpsml_library_obj->sanitize_html($login_form_settings['login_link_label']) : ''; ?>"/>
+                <input type="text" name="form_details[login][login_link_label]" value="<?php echo esc_attr((!empty($login_form_settings['login_link_label'])) ? $fpsml_library_obj->sanitize_html($login_form_settings['login_link_label']) : ''); ?>"/>
             </div>
         </div>
         <div class="fpsml-field-wrap">

@@ -1,4 +1,6 @@
 <?php
+defined('ABSPATH') || exit;
+
 $field_key_array = explode('|', $field_key);
 $meta_key = end($field_key_array);
 $field_label = (!empty($field_details['field_label'])) ? $field_details['field_label'] : esc_html__('Untitled Field', 'frontend-post-submission-manager-lite');
@@ -14,8 +16,9 @@ $custom_field_type_list = FPSML_CUSTOM_FIELD_TYPE_LIST;
     <div class="fpsml-field-body fpsml-display-none">
         <input type="hidden" name="<?php echo esc_attr($field_name_prefix); ?>[field_type]" value="<?php echo esc_attr($field_type); ?>"/>
         <?php
-        if (file_exists(FPSML_PATH . '/includes/views/backend/forms/custom-field-types/' . $field_type . '.php')) {
-            include(FPSML_PATH . '/includes/views/backend/forms/custom-field-types/' . $field_type . '.php');
+        $field_settings_file = FPSML_Library::is_basic_custom_field($field_type) ? 'basic.php' : $field_type . '.php';
+        if (file_exists(FPSML_PATH . '/includes/views/backend/forms/custom-field-types/' . $field_settings_file)) {
+            include(FPSML_PATH . '/includes/views/backend/forms/custom-field-types/' . $field_settings_file);
             include(FPSML_PATH . '/includes/views/backend/forms/form-edit-sections/form-fields/post-display-fields.php');
         }
         /**

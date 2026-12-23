@@ -89,6 +89,8 @@ if ( !class_exists( 'FPSML_Library' ) ) {
          */
         function sanitize_value( $value = '', $sanitize_type = 'text' ) {
             switch( $sanitize_type ) {
+                case 'post_content':
+                    return $this->sanitize_post_content( $value );
                 case 'html':
                     return $this->sanitize_html( $value );
                     break;
@@ -99,6 +101,39 @@ if ( !class_exists( 'FPSML_Library' ) ) {
                     return sanitize_text_field( $value );
                     break;
             }
+        }
+
+        /**
+         * Limit frontend submissions by the submitter's capabilities, regardless
+         * of the account configured as the guest post author.
+         */
+        function sanitize_post_content( $value ) {
+            if ( is_user_logged_in() && current_user_can( 'unfiltered_html' ) ) {
+                return $this->sanitize_html( $value );
+            }
+
+            // Keep editor formatting without media players, widget classes or data attributes.
+            $allowed = array_fill_keys( array(
+                'p', 'br', 'div', 'span', 'hr', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+                'strong', 'b', 'em', 'i', 'u', 's', 'del', 'ins', 'sub', 'sup',
+                'blockquote', 'cite', 'pre', 'code', 'ul', 'ol', 'li',
+            ), array() );
+            $attribute = array( 'value_callback' => array( $this, 'is_safe_content_attribute' ) );
+            $allowed['a'] = array( 'href' => $attribute, 'title' => $attribute );
+            $allowed['img'] = array( 'src' => $attribute, 'alt' => $attribute );
+            $value = wp_kses( $value, $allowed );
+
+            // Keep standalone URLs readable without asking WordPress to auto-embed them.
+            $value = preg_replace( '~(^|>)(\s*https?)://~im', '$1$2&#58;//', $value );
+
+            // KSES alone leaves shortcodes and block directives active during rendering.
+            return str_replace( array( '[', '<!--' ), array( '&#91;', '&lt;!--' ), $value );
+        }
+
+        /** Reject delimiters that client-side code could reinsert into HTML. */
+        function is_safe_content_attribute( $value ) {
+            $decoded = html_entity_decode( $value, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+            return false === strpbrk( $decoded, "\"'<>" );
         }
 
         /**
@@ -539,7 +574,7 @@ if ( !class_exists( 'FPSML_Library' ) ) {
             $random_string = '';
             $string = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890';
             for ( $i = 1; $i <= $length; $i++ ) {
-                $random_string .= $string[rand( 0, 61 )];
+                $random_string .= $string[wp_rand(0, 61)];
             }
             return $random_string;
         }
@@ -574,6 +609,66 @@ if ( !class_exists( 'FPSML_Library' ) ) {
             } else {
                 return false;
             }
+        }
+
+        public static function is_choice_custom_field( $field_type ) {
+            return in_array( $field_type, array( 'select', 'checkbox', 'radio' ), true );
+        }
+
+        public static function is_basic_custom_field( $field_type ) {
+            return self::is_choice_custom_field( $field_type ) || in_array( $field_type, array( 'email', 'url' ), true );
+        }
+
+        public static function get_custom_field_options( $field_details ) {
+            $options = array();
+            foreach ( (array) ( $field_details['options'] ?? array() ) as $index => $label ) {
+                if ( ! is_scalar( $label ) || trim( (string) $label ) === '' ) {
+                    continue;
+                }
+
+                $value = $field_details['values'][$index] ?? '';
+                $label = trim( (string) $label );
+                $value = is_scalar( $value ) ? trim( (string) $value ) : '';
+                $options[] = array( 'label' => $label, 'value' => $value === '' ? $label : $value );
+            }
+            return $options;
+        }
+
+        /**
+         * Validate an unslashed basic field value for a submission or post edit.
+         *
+         * @return string|string[]|WP_Error
+         */
+        public static function validate_basic_custom_field( $value, $field_details ) {
+            $field_type = $field_details['field_type'];
+            $multiple = $field_type === 'checkbox';
+            if ( $value === '' || ( is_string( $value ) && trim( $value ) === '' ) ) {
+                return $multiple ? array() : '';
+            }
+
+            if ( self::is_choice_custom_field( $field_type ) ) {
+                $allowed = array_column( self::get_custom_field_options( $field_details ), 'value' );
+                $choices = $multiple ? $value : array( $value );
+                if ( is_array( $choices ) ) {
+                    foreach ( $choices as $choice ) {
+                        if ( ! in_array( $choice, $allowed, true ) ) {
+                            return new WP_Error( 'fpsml_invalid_choice', __( 'Select a valid option.', 'frontend-post-submission-manager-lite' ) );
+                        }
+                    }
+                    return $multiple ? array_values( array_unique( $choices ) ) : $value;
+                }
+                return new WP_Error( 'fpsml_invalid_choice', __( 'Select a valid option.', 'frontend-post-submission-manager-lite' ) );
+            }
+
+            $value = is_string( $value ) ? trim( $value ) : '';
+            if ( $field_type === 'email' ) {
+                return is_email( $value ) ? $value : new WP_Error( 'fpsml_invalid_email', __( 'Enter a valid email address.', 'frontend-post-submission-manager-lite' ) );
+            }
+
+            if ( filter_var( $value, FILTER_VALIDATE_URL ) && in_array( strtolower( wp_parse_url( $value, PHP_URL_SCHEME ) ?? '' ), array( 'http', 'https' ), true ) ) {
+                return esc_url_raw( $value, array( 'http', 'https' ) );
+            }
+            return new WP_Error( 'fpsml_invalid_url', __( 'Enter a valid URL beginning with http:// or https://.', 'frontend-post-submission-manager-lite' ) );
         }
 
         function is_custom_field_key( $field_key ) {
@@ -616,7 +711,7 @@ if ( !class_exists( 'FPSML_Library' ) ) {
         }
 
         function default_admin_notification() {
-            $default_admin_notification_message = esc_html__( sprintf( 'Hello There,
+            $default_admin_notification_message = esc_html(sprintf(/* translators: %s: website name. */ __('Hello There,
 
 A new post has been submitted via Frontend Post Submission Manager plugin in your %s website. Please find details below:
 
@@ -625,12 +720,12 @@ Post Title: [post_title]
 You can check the submitted post in below link:
 [post_admin_link]
 
-Thank you', get_bloginfo( 'name' ) ), 'frontend-post-submission-manager-lite' );
+Thank you', 'frontend-post-submission-manager-lite'), get_bloginfo('name')));
             return $default_admin_notification_message;
         }
 
         function default_publish_notification() {
-            $default_publish_notification_message = esc_html__( sprintf( 'Hello There,
+            $default_publish_notification_message = esc_html(sprintf(/* translators: %s: website name. */ __('Hello There,
 
 Your post has been published in our %s website. Please find details below:
 
@@ -639,18 +734,18 @@ Post Title: [post_title]
 You can view your post from below link:
 [post_link]
 
-Thank you', get_bloginfo( 'name' ) ), 'frontend-post-submission-manager-lite' );
+Thank you', 'frontend-post-submission-manager-lite'), get_bloginfo('name')));
             return $default_publish_notification_message;
         }
 
         function default_trash_notification() {
-            $default_trash_notification_message = esc_html__( sprintf( 'Hello There,
+            $default_trash_notification_message = esc_html(sprintf(/* translators: %s: website name. */ __('Hello There,
 
 We are sorry to inform you that your post has been rejected in our %s website. Please find details below:
 
 Post Title: [post_title]
 
-Thank you', get_bloginfo( 'name' ) ), 'frontend-post-submission-manager-lite' );
+Thank you', 'frontend-post-submission-manager-lite'), get_bloginfo('name')));
             return $default_trash_notification_message;
         }
 
@@ -686,7 +781,14 @@ Thank you', get_bloginfo( 'name' ) ), 'frontend-post-submission-manager-lite' );
         }
 
         function get_captcha_script_url( $provider ) {
-            return ($provider === 'turnstile') ? 'https://challenges.cloudflare.com/turnstile/v0/api.js' : '//www.google.com/recaptcha/api.js';
+            // These provider-hosted scripts are required to render the configured CAPTCHA widget.
+            return ($provider === 'turnstile') ? 'https://challenges.cloudflare.com/turnstile/v0/api.js' : 'https://www.google.com/recaptcha/api.js'; // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- External CAPTCHA service.
+        }
+
+        function enqueue_captcha_script( $provider ) {
+            $handle = 'fpsml-captcha-' . $provider;
+            wp_enqueue_script( $handle, $this->get_captcha_script_url( $provider ), array(), null, true );
+            wp_script_add_data( $handle, 'strategy', 'defer' );
         }
 
         function verify_captcha_response( $provider, $captcha, $secret_key ) {
@@ -702,7 +804,7 @@ Thank you', get_bloginfo( 'name' ) ), 'frontend-post-submission-manager-lite' );
                 if ( !empty( $_SERVER['REMOTE_ADDR'] ) && filter_var( wp_unslash( $_SERVER['REMOTE_ADDR'] ), FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) {
                     $request_body['remoteip'] = sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) );
                 }
-                $verify_response = wp_remote_post( 'https://challenges.cloudflare.com/turnstile/v0/siteverify', array(
+                $verify_response = wp_remote_post( 'https://challenges.cloudflare.com/turnstile/v0/siteverify', array( // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- Server-side CAPTCHA verification.
                     'body' => $request_body,
                     'timeout' => 15
                 ) );

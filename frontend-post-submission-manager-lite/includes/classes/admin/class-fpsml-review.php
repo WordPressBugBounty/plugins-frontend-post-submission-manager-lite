@@ -26,8 +26,8 @@ if (!class_exists('FPSML_Review')) {
         function review_notice() {
 ?>
             <div class="notice notice-success is-dismissible" id="fpsml-review-notice">
-                <p><?php _e('🚀 Loving <strong>Frontend Post Submission Manager</strong>? Your feedback matters! Help us grow by sharing your experience. 💖 Please take a moment to leave a review. It only takes a minute, and your insights are invaluable in making the plugin even better. Thank you for being part of our community!', 'wp-subscription-forms'); ?></p>
-                <p><a href="https://wordpress.org/support/plugin/frontend-post-submission-manager-lite/reviews/#new-post" target="_blank" class="button-secondary"><?php _e('Click here to leave a review', 'wp-subscription-forms'); ?></a><label><input type="checkbox" id="fpsml_hide_review_notice" name="fpsml_hide_review_notice" value="1" /><?php _e('Do not show this notice again', 'wp-subscription-forms') ?></label></p>
+                <p><?php echo wp_kses_post(__('🚀 Loving <strong>Frontend Post Submission Manager</strong>? Your feedback matters! Help us grow by sharing your experience. 💖 Please take a moment to leave a review. It only takes a minute, and your insights are invaluable in making the plugin even better. Thank you for being part of our community!', 'frontend-post-submission-manager-lite')); ?></p>
+                <p><a href="https://wordpress.org/support/plugin/frontend-post-submission-manager-lite/reviews/#new-post" target="_blank" class="button-secondary"><?php esc_html_e('Click here to leave a review', 'frontend-post-submission-manager-lite'); ?></a><label><input type="checkbox" id="fpsml_hide_review_notice" name="fpsml_hide_review_notice" value="1" /><?php esc_html_e('Do not show this notice again', 'frontend-post-submission-manager-lite'); ?></label></p>
 
                 <form id="fpsml-hide-review-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
                     <input type="hidden" name="action" value="fpsml_hide_review_notice" />

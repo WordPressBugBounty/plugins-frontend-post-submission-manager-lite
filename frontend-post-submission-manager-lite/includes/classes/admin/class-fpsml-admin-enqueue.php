@@ -28,7 +28,9 @@ if ( !class_exists( 'FPSML_Admin_Enqueue' ) ) {
             $js_obj = array( 'ajax_url' => admin_url( 'admin-ajax.php' ), 'plugin_url' => FPSML_URL, 'plugin_basename' => FPSML_BASENAME, 'ajax_nonce' => wp_create_nonce( 'fpsml_backend_ajax_nonce' ), 'translation_strings' => $translation_strings );
             wp_enqueue_style( 'wp-color-picker' );
             wp_enqueue_media();
-            wp_enqueue_style( 'fpsml-backend-style', FPSML_URL . '/assets/css/fpsml-backend-style.css', array(), FPSML_VERSION );
+                $backend_style = '/assets/css/fpsml-backend-style.css';
+                $backend_style_version = FPSML_VERSION . '.' . filemtime( FPSML_PATH . $backend_style );
+                wp_enqueue_style( 'fpsml-backend-style', FPSML_URL . $backend_style, array(), $backend_style_version );
             wp_enqueue_style( 'fontawesome', FPSML_URL . '/assets/fontawesome/css/all.min.css', array(), FPSML_VERSION );
             wp_enqueue_style('fpsml-fonts', FPSML_URL . '/assets/font-face/urbanist/stylesheet.css', array(), FPSML_VERSION);
             wp_enqueue_script( 'fpsml-are-you-sure-script', FPSML_URL . '/assets/js/jquery.are-you-sure.js', array( 'jquery' ), FPSML_VERSION );

@@ -4,7 +4,7 @@ defined('ABSPATH') or die('No script kiddies please!!');
 $has_form = !empty($primary_form);
 $form_title = $has_form ? $primary_form->form_title : esc_html__('your form', 'frontend-post-submission-manager-lite');
 $form_alias = $has_form ? $primary_form->form_alias : '';
-$help_url = 'https://wpshuffle.com/docs/frontend-post-submission-manager-lite/';
+$help_url = $this->documentation_url('first_success');
 $edit_url = $has_form
     ? add_query_arg(
         array(
@@ -14,7 +14,7 @@ $edit_url = $has_form
         ),
         admin_url('admin.php')
     )
-    : $help_url;
+    : $this->documentation_url('first_success_no_form');
 ?>
 <section class="fpsml-first-success" aria-labelledby="fpsml-first-success-title">
     <div class="fpsml-first-success__topbar">
@@ -69,7 +69,7 @@ $edit_url = $has_form
         <a class="fpsml-first-success__primary" href="<?php echo esc_url($edit_url); ?>">
             <?php
             echo $has_form
-                ? esc_html(sprintf(__('Configure %s', 'frontend-post-submission-manager-lite'), $form_title))
+                ? esc_html(sprintf(/* translators: %s: form title. */ __('Configure %s', 'frontend-post-submission-manager-lite'), $form_title))
                 : esc_html__('Open setup help', 'frontend-post-submission-manager-lite');
             ?>
         </a>

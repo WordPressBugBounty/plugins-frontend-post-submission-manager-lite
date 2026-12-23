@@ -1,3 +1,4 @@
+<?php defined('ABSPATH') || exit; ?>
 <div class="fpsml-login-form-wrapper fpsml-login-form-<?php echo esc_attr($form_template); ?>">
     <?php
     /**
@@ -52,7 +53,7 @@
     wp_login_form($args);
     if (!empty($login_settings['login_note'])) {
         ?>
-        <div class="fpsml-login-note"><?php echo $fpsml_library_obj->sanitize_html($login_settings['login_note']); ?></div>
+        <div class="fpsml-login-note"><?php echo wp_kses_post($login_settings['login_note']); ?></div>
         <?php
     }
     /**

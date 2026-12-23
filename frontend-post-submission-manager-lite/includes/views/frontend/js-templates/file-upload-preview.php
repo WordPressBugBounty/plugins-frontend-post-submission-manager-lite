@@ -1,3 +1,4 @@
+<?php defined('ABSPATH') || exit; ?>
 <div class="fpsml-file-preview-row">
     <span class="fpsml-file-preview-column"><img src="{{data.media_url}}"/></span>
     <span class="fpsml-file-preview-column">{{data.media_name}}</span>

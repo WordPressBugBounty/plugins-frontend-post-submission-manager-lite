@@ -1,4 +1,6 @@
 <?php
+defined('ABSPATH') || exit;
+
 $basic_settings = (!empty($form_details['basic'])) ? $form_details['basic'] : array();
 ?>
 <div class="fpsml-settings-each-section" data-tab="basic">
@@ -106,7 +108,7 @@ $basic_settings = (!empty($form_details['basic'])) ? $form_details['basic'] : ar
                     if (is_array($post_formats[0])) {
                         foreach ($post_formats[0] as $post_format) {
                     ?>
-                            <option value="<?php echo esc_attr($post_format); ?>" <?php selected($selected_post_format, $post_format); ?>><?php echo ucfirst(esc_attr($post_format)); ?></option>
+                            <option value="<?php echo esc_attr($post_format); ?>" <?php selected($selected_post_format, $post_format); ?>><?php echo esc_html(ucfirst($post_format)); ?></option>
                     <?php
                         }
                     }

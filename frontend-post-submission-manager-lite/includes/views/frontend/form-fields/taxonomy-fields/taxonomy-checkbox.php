@@ -1,8 +1,9 @@
+<?php defined('ABSPATH') || exit; ?>
 
 <?php
 
 $child_of = !empty($field_details['child_of']) ? $field_details['child_of'] : 0;
-$terms = get_terms($taxonomy, array('hide_empty' => 0, 'child_of' => $child_of));
+$terms = get_terms(array('taxonomy' => $taxonomy, 'hide_empty' => 0, 'child_of' => $child_of));
 $terms_hierarchy = array();
 $fpsml_library_obj->sort_terms_hierarchicaly($terms, $terms_hierarchy, $child_of);
 $terms_exclude = !empty($field_details['exclude_terms']) ? explode(',', $field_details['exclude_terms']) : array();
@@ -20,6 +21,6 @@ $args = array('terms' => $terms_hierarchy,
 
 if (count($terms_hierarchy) > 0) {
     $checkbox_html = $fpsml_library_obj->print_terms_as_checkbox($args);
-    echo $fpsml_library_obj->sanitize_html($checkbox_html);
+    echo wp_kses($checkbox_html, array_merge(wp_kses_allowed_html('post'), array('input' => array('name' => true, 'id' => true, 'value' => true, 'type' => true, 'class' => true, 'checked' => true))));
 }
 

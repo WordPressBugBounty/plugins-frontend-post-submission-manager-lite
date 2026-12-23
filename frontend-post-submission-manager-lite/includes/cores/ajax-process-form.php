@@ -2,11 +2,14 @@
 
 defined('ABSPATH') or die('No script kiddies please!!');
 if ($this->admin_ajax_nonce_verify()) {
-    $form_data = $_POST['form_data']; // Sanitization is done in line number 9 using a function to sanitize multidimensional array
-    $form_data = stripslashes_deep($form_data);
-    parse_str($form_data, $form_data);
+    $serialized = isset($_POST['form_data']) && is_string($_POST['form_data']) ? wp_unslash($_POST['form_data']) : '';
+    parse_str($serialized, $form_data);
+    if (!is_string($form_data['form_alias'] ?? null) || !is_string($form_data['post_content'] ?? '')) {
+        die(wp_json_encode(array('status' => 403, 'message' => esc_html__('Invalid form submission', 'frontend-post-submission-manager-lite'))));
+    }
     global $fpsml_library_obj;
-    $form_data = $fpsml_library_obj->sanitize_array($form_data, array('post_content' => 'html'));
+    $raw_form_data = $form_data;
+    $form_data = $fpsml_library_obj->sanitize_array($form_data, array('post_content' => 'post_content'));
     $form_alias = $form_data['form_alias'];
     $form_row = $fpsml_library_obj->get_form_row_by_alias($form_alias);
     if (empty($form_row)) {
@@ -26,7 +29,21 @@ if ($this->admin_ajax_nonce_verify()) {
             }
             // if field is enabled in backend
             if (!empty($field_details['show_on_form'])) {
-                $required_message = (!empty($field_details['required_error_message'])) ? esc_html__($field_details['required_error_message']) : esc_html__('This field is requied', 'frontend-post-submission-manager-lite');
+                $required_message = (!empty($field_details['required_error_message'])) ? esc_html($field_details['required_error_message']) : esc_html__('This field is required', 'frontend-post-submission-manager-lite');
+                if ($fpsml_library_obj->is_custom_field_key($field_key) && FPSML_Library::is_basic_custom_field($field_details['field_type'] ?? '')) {
+                    $value = FPSML_Library::validate_basic_custom_field($raw_form_data[$field_key] ?? '', $field_details);
+                    if (is_wp_error($value)) {
+                        $error_details[$field_key] = esc_html($value->get_error_message());
+                        $error_flag = 1;
+                    } elseif (!empty($field_details['required']) && ($value === '' || $value === array())) {
+                        $error_details[$field_key] = $required_message;
+                        $error_flag = 1;
+                    } else {
+                        $form_data[$field_key] = $value;
+                        $custom_field_lists[] = $field_key;
+                    }
+                    continue;
+                }
                 // if the field is required
                 if (!empty($field_details['required']) && empty($form_data[$field_key])) {
                     $error_flag = 1;
@@ -57,7 +74,7 @@ if ($this->admin_ajax_nonce_verify()) {
                             if (!empty($field_details['character_limit'])) {
                                 $field_value_length = strlen(sanitize_text_field($form_data[$field_key]));
                                 if ($field_value_length > $field_details['character_limit']) {
-                                    $character_limit_error_message = (!empty($field_details['character_limit_error_message'])) ? esc_html__($field_details['character_limit_error_message']) : esc_html__(sprintf('Max characters allowed is %d', $field_details['character_limit']), 'frontend-post-submission-manager-lite');
+                                    $character_limit_error_message = (!empty($field_details['character_limit_error_message'])) ? esc_html($field_details['character_limit_error_message']) : esc_html(sprintf(/* translators: %d: maximum character count. */ __('Max characters allowed is %d', 'frontend-post-submission-manager-lite'), $field_details['character_limit']));
                                     $error_flag = 1;
                                     $error_details[$field_key] = $character_limit_error_message;
                                 }
@@ -67,7 +84,7 @@ if ($this->admin_ajax_nonce_verify()) {
                             if (!empty($field_details['character_limit'])) {
                                 $field_value_length = strlen(sanitize_text_field($form_data[$field_key]));
                                 if ($field_value_length > $field_details['character_limit']) {
-                                    $character_limit_error_message = (!empty($field_details['character_limit_error_message'])) ? esc_html__($field_details['character_limit_error_message']) : esc_html__(sprintf('Max characters allowed is %d', $field_details['character_limit']), 'frontend-post-submission-manager-lite');
+                                    $character_limit_error_message = (!empty($field_details['character_limit_error_message'])) ? esc_html($field_details['character_limit_error_message']) : esc_html(sprintf(/* translators: %d: maximum character count. */ __('Max characters allowed is %d', 'frontend-post-submission-manager-lite'), $field_details['character_limit']));
                                     $error_flag = 1;
                                     $error_details[$field_key] = $character_limit_error_message;
                                 } else {
@@ -145,7 +162,7 @@ if ($this->admin_ajax_nonce_verify()) {
                     die(json_encode($response));
                 }
             } else {
-                $post_author_id = intval($form_details['basic']['post_author']);
+                $post_author_id = intval($form_details['basic']['post_author'] ?? 0);
             }
             //Lets check the post status of the post for edited post
             $post_status = (!empty($post_id)) ? get_post_status($post_id) : $post_status;
@@ -169,6 +186,10 @@ if ($this->admin_ajax_nonce_verify()) {
              * @since 1.0.0
              */
             $postarr = apply_filters('fpsml_insert_postdata', $postarr, $form_data, $form_row);
+            // wp_insert_post() unslashes its input. Preserve the sanitized content verbatim.
+            if (isset($postarr['post_content'])) {
+                $postarr['post_content'] = wp_slash($postarr['post_content']);
+            }
             $insert_update_post_id = wp_insert_post($postarr);
             if (!empty($insert_update_post_id)) {
 
@@ -221,7 +242,7 @@ if ($this->admin_ajax_nonce_verify()) {
                 //Lets work on custom fields here
                 if (!empty($custom_field_lists)) {
                     foreach ($custom_field_lists as $custom_field_key) {
-                        $custom_field_value = (!empty($form_data[$custom_field_key])) ? $form_data[$custom_field_key] : '';
+                        $custom_field_value = $form_data[$custom_field_key] ?? '';
                         $custom_field_settings = $form_details['form']['fields'][$custom_field_key];
                         $custom_field_array = explode('|', $custom_field_key);
                         $custom_field_meta_key = end($custom_field_array);
@@ -239,6 +260,9 @@ if ($this->admin_ajax_nonce_verify()) {
                          * @since 1.0.0
                          */
                         $custom_field_value = apply_filters('fpsml_custom_field_value', $custom_field_value, $custom_field_key, $form_row);
+                        if (FPSML_Library::is_basic_custom_field($custom_field_type)) {
+                            $custom_field_value = wp_slash($custom_field_value);
+                        }
                         update_post_meta($insert_update_post_id, $custom_field_meta_key, $custom_field_value);
                     }
                 }

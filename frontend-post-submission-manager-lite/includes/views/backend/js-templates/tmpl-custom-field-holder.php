@@ -1,3 +1,4 @@
+<?php defined('ABSPATH') || exit; ?>
 <div class="fpsml-each-form-field">
     <div class="fpsml-field-head fpsml-clearfix">
         <h3 class="fpsml-field-title"><span class="dashicons dashicons-arrow-down"></span>{{data.label}} <span class="fpsml-field-type-label">- <?php echo esc_html( $custom_field_type_label ); ?></span></h3>
@@ -6,8 +7,9 @@
     <div class="fpsml-field-body fpsml-display-none">
         <input type="hidden" name="<?php echo esc_attr( $field_name_prefix ); ?>[field_type]" value="<?php echo esc_attr( $custom_field_type ); ?>"/>
         <?php
-        if ( file_exists( FPSML_PATH . '/includes/views/backend/forms/custom-field-types/' . $custom_field_type . '.php' ) ) {
-            include(FPSML_PATH . '/includes/views/backend/forms/custom-field-types/' . $custom_field_type . '.php');
+        $field_settings_file = FPSML_Library::is_basic_custom_field($custom_field_type) ? 'basic.php' : $custom_field_type . '.php';
+        if ( file_exists( FPSML_PATH . '/includes/views/backend/forms/custom-field-types/' . $field_settings_file ) ) {
+            include(FPSML_PATH . '/includes/views/backend/forms/custom-field-types/' . $field_settings_file);
             include(FPSML_PATH . '/includes/views/backend/forms/form-edit-sections/form-fields/post-display-fields.php');
         }
         ?>
