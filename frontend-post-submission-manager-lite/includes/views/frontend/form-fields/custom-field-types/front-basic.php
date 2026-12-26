@@ -5,11 +5,11 @@ $field_label = $field_details['field_label'] ?? '';
 $value = is_scalar($custom_field_value) ? (string) $custom_field_value : '';
 
 if (!FPSML_Library::is_choice_custom_field($field_type)) : ?>
-    <input type="<?php echo esc_attr($field_type); ?>" name="<?php echo esc_attr($custom_field_name); ?>" aria-label="<?php echo esc_attr($field_label); ?>" value="<?php echo esc_attr($value); ?>"/>
+    <input class="fpsml-basic-control" aria-required="<?php echo $basic_required ? 'true' : 'false'; ?>" type="<?php echo esc_attr($field_type); ?>" name="<?php echo esc_attr($custom_field_name); ?>" id="<?php echo esc_attr($control_id); ?>" aria-describedby="<?php echo esc_attr($control_id); ?>-error" aria-label="<?php echo esc_attr($field_label); ?>" value="<?php echo esc_attr($value); ?>"/>
 <?php else : ?>
     <?php $choices = FPSML_Library::get_custom_field_options($field_details); ?>
     <?php if ($field_type === 'select') : ?>
-        <select name="<?php echo esc_attr($custom_field_name); ?>" aria-label="<?php echo esc_attr($field_label); ?>">
+        <select class="fpsml-basic-control" aria-required="<?php echo $basic_required ? 'true' : 'false'; ?>" name="<?php echo esc_attr($custom_field_name); ?>" id="<?php echo esc_attr($control_id); ?>" aria-describedby="<?php echo esc_attr($control_id); ?>-error" aria-label="<?php echo esc_attr($field_label); ?>">
             <option value=""><?php esc_html_e('Select an option', 'frontend-post-submission-manager-lite'); ?></option>
             <?php foreach ($choices as $choice) : ?>
                 <option value="<?php echo esc_attr($choice['value']); ?>" <?php selected($value, $choice['value']); ?>><?php echo esc_html($choice['label']); ?></option>
@@ -25,7 +25,7 @@ if (!FPSML_Library::is_choice_custom_field($field_type)) : ?>
             array_unshift($choices, array('label' => __('No selection', 'frontend-post-submission-manager-lite'), 'value' => ''));
         }
         ?>
-        <div class="fpsml-checkbox-list-wrap fpsml-<?php echo esc_attr($field_type . '-' . $display); ?>" role="group" aria-label="<?php echo esc_attr($field_label); ?>">
+        <div class="fpsml-checkbox-list-wrap fpsml-basic-options fpsml-<?php echo esc_attr($field_type . '-' . $display); ?>" role="<?php echo $multiple ? 'group' : 'radiogroup'; ?>" aria-labelledby="<?php echo esc_attr($control_id); ?>-label"<?php if (!$multiple && $basic_required) : ?> aria-required="true"<?php endif; ?> id="<?php echo esc_attr($control_id); ?>" aria-describedby="<?php echo esc_attr($control_id); ?>-error" aria-label="<?php echo esc_attr($field_label); ?>">
             <?php foreach ($choices as $choice) : ?>
                 <?php $input_id = wp_unique_id('fpsml-option-'); ?>
                 <div class="fpsml-<?php echo esc_attr($field_type); ?>">

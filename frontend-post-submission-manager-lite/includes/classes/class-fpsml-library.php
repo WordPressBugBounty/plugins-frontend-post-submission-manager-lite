@@ -475,6 +475,7 @@ if ( !class_exists( 'FPSML_Library' ) ) {
         function get_default_form_details( $post_type = 'post', $form_type = 'login_require' ) {
             $form_default_fields = $this->get_default_fields( $post_type, $form_type );
             $form_details['form']['fields'] = $form_default_fields;
+            $form_details['basic']['review_before_submit'] = 1;
             return $form_details;
         }
 

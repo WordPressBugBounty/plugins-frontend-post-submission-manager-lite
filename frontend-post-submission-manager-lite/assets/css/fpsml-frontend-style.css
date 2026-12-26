@@ -1,4 +1,59 @@
 
+/* Keep the editor and any selected files mounted while reviewing. */
+.fpsml-front-form.fpsml-reviewing > :not(.fpsml-review),
+.fpsml-front-form > .fpsml-review[hidden] {
+    display: none !important;
+}
+.fpsml-front-form > .fpsml-review {
+    width: 100%;
+    min-width: 0;
+    padding: clamp(16px, 4%, 32px);
+    background: #fff;
+    color: #202936;
+    text-align: start;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+.fpsml-review h2 {
+    margin: 0 0 1em;
+    color: inherit;
+    font-size: 1.4em;
+    line-height: 1.3;
+    scroll-margin-top: 3em;
+}
+.fpsml-review dl { margin: 0; }
+.fpsml-review dt { font-weight: 700; margin: 1em 0 .25em; }
+.fpsml-review dd { margin: 0; white-space: pre-wrap; max-width: 70ch; }
+.fpsml-review-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75em;
+    justify-content: space-between;
+    margin-top: 1.5em;
+    padding-top: 1em;
+    border-top: 1px solid #d8dce0;
+}
+.fpsml-review-actions button {
+    margin: 0;
+    min-height: 44px;
+    max-width: 100%;
+    padding: .6em 1em;
+    border-radius: 4px;
+    font: inherit;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    border: 1px solid #165b91;
+    color: #165b91;
+    background: #fff;
+}
+.fpsml-review-actions .fpsml-review-confirm { background: #165b91; color: #fff; }
+.fpsml-review-actions button:hover { background: #113e62; color: #fff; }
+.fpsml-review-actions button:focus-visible,
+.fpsml-review h2:focus-visible { outline: 3px solid #165b91; outline-offset: 3px; }
+
 div#fpsml-preview-wrap {
     max-width: 1024px;
     margin: 0 auto;
@@ -391,6 +446,7 @@ input[type="file"]{
 .fpsml-front-form input[type="password"],
 .fpsml-front-form input[type="tel"],
 .fpsml-front-form input[type="url"],
+.fpsml-front-form .fpsml-custom-field-select select,
 .fpsml-front-form textarea{
     border-radius: 2px;
     background-color: rgba(0,0,0,.04);
@@ -411,6 +467,8 @@ input[type="file"]{
 }
 .fpsml-front-form input[type="text"]:focus,
 .fpsml-front-form input[type="email"]:focus,
+.fpsml-front-form input[type="url"]:focus,
+.fpsml-front-form .fpsml-custom-field-select select:focus,
 .fpsml-front-form textarea:focus{
     border-color:rgba(0,0,0,.14);
 }
@@ -483,6 +541,79 @@ button.add_media{
     padding: 0 0 15px !important;
 }
 
+.fpsml-front-form .fpsml-required-note { font-weight: normal; font-size: .9em; }
+/* Native single selects share the template input rules above and below. */
+.fpsml-front-form .fpsml-custom-field-select .fpsml-field,
+.fpsml-front-form .fpsml-basic-options {
+    min-width: 0;
+}
+.fpsml-front-form .fpsml-custom-field-select select {
+    height: 42px;
+    max-width: 100%;
+    appearance: auto;
+    color: revert;
+    cursor: pointer;
+    text-overflow: ellipsis;
+}
+/* Keep the system picker, but inset its indicator like the text. */
+@media (forced-colors: none) {
+    .fpsml-front-form .fpsml-custom-field-select select.fpsml-basic-control:not([multiple]) {
+        -webkit-appearance: none;
+        appearance: none;
+        padding-inline-end: 42px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23343a40' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-size: 12px 8px;
+        background-position: right 16px center;
+    }
+    .fpsml-front-form .fpsml-custom-field-select select.fpsml-basic-control:dir(rtl) {
+        background-position: left 16px center;
+    }
+}
+.fpsml-front-form .fpsml-basic-options .fpsml-radio,
+.fpsml-front-form .fpsml-basic-options .fpsml-checkbox {
+    min-width: 44px;
+    max-width: 100%;
+    margin: 0;
+}
+.fpsml-front-form .fpsml-basic-options {
+    column-gap: 20px;
+}
+.fpsml-front-form .fpsml-field-wrap .fpsml-basic-options input + label {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    max-width: none;
+    margin: 0;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+.fpsml-front-form .fpsml-basic-options input + label:before {
+    top: calc(50% - 8px);
+}
+.fpsml-front-form .fpsml-basic-options input[type] {
+    inset: 0;
+    margin: 0;
+}
+.fpsml-front-form .fpsml-basic-options input:focus + label,
+.fpsml-front-form .fpsml-basic-control:focus {
+    outline: 2px solid #165b91;
+    outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .fpsml-front-form .fpsml-basic-options input + label:before { transition: none; }
+}
+@media (forced-colors: active) {
+    .fpsml-front-form .fpsml-basic-options input[type] {
+        opacity: 1;
+        width: 18px;
+        height: 18px;
+        top: calc(50% - 9px);
+        appearance: auto;
+    }
+    .fpsml-front-form .fpsml-basic-options input + label:before { display: none; }
+}
+
 /*============================= Template 1 ========================*/
 .fpsml-template-1{
     background-color: #fff;
@@ -497,6 +628,7 @@ button.add_media{
 .fpsml-template-1 input[type="number"],
 .fpsml-template-1 input[type="tel"],
 .fpsml-template-1 input[type="url"],
+.fpsml-template-1 .fpsml-custom-field-select select,
 .fpsml-template-1 textarea{
     border-radius: 2px;
     background-color: rgba(0,0,0,.04);
@@ -513,6 +645,8 @@ button.add_media{
 }
 .fpsml-template-1 input[type="text"]:focus,
 .fpsml-template-1 input[type="email"]:focus,
+.fpsml-template-1 input[type="url"]:focus,
+.fpsml-template-1 .fpsml-custom-field-select select:focus,
 .fpsml-template-1 textarea:focus{
     border:solid 1px rgba(0,0,0,.14);
 }
@@ -557,6 +691,7 @@ button.add_media{
 .fpsml-template-2 input[type="number"],
 .fpsml-template-2 input[type="tel"],
 .fpsml-template-2 input[type="url"],
+.fpsml-template-2 .fpsml-custom-field-select select,
 .fpsml-template-2 textarea{
     border-radius: 68px;
     background-color: white;
@@ -574,6 +709,8 @@ button.add_media{
 }
 .fpsml-template-2 input[type="text"]:focus,
 .fpsml-template-2 input[type="email"]:focus,
+.fpsml-template-2 input[type="url"]:focus,
+.fpsml-template-2 .fpsml-custom-field-select select:focus,
 .fpsml-template-2 textarea:focus{
     border:solid 1px rgba(0,0,0,.14);
 }
@@ -622,6 +759,7 @@ button.add_media{
 .fpsml-template-3 input[type="number"],
 .fpsml-template-3 input[type="tel"],
 .fpsml-template-3 input[type="url"],
+.fpsml-template-3 .fpsml-custom-field-select select,
 .fpsml-template-3 textarea{
     border-radius: 0;
     background-color: white;
@@ -639,6 +777,8 @@ button.add_media{
 }
 .fpsml-template-3 input[type="text"]:focus,
 .fpsml-template-3 input[type="email"]:focus,
+.fpsml-template-3 input[type="url"]:focus,
+.fpsml-template-3 .fpsml-custom-field-select select:focus,
 .fpsml-template-3 textarea:focus{
     border:solid 1px rgba(0,0,0,.14);
 }
@@ -698,6 +838,7 @@ button.add_media{
 .fpsml-template-4 input[type="number"],
 .fpsml-template-4 input[type="tel"],
 .fpsml-template-4 input[type="url"],
+.fpsml-template-4 .fpsml-custom-field-select select,
 .fpsml-template-4 textarea{
     border-radius: 0;
     background-color: white;
@@ -715,6 +856,8 @@ button.add_media{
 }
 .fpsml-template-4 input[type="text"]:focus,
 .fpsml-template-4 input[type="email"]:focus,
+.fpsml-template-4 input[type="url"]:focus,
+.fpsml-template-4 .fpsml-custom-field-select select:focus,
 .fpsml-template-4 textarea:focus{
     border:solid 1px rgba(0,0,0,.14);
 }
@@ -764,6 +907,7 @@ button.add_media{
 .fpsml-template-5 input[type="number"],
 .fpsml-template-5 input[type="tel"],
 .fpsml-template-5 input[type="url"],
+.fpsml-template-5 .fpsml-custom-field-select select,
 .fpsml-template-5 textarea{
     border-radius: 0;
     background-color: transparent;
@@ -784,6 +928,8 @@ button.add_media{
 }
 .fpsml-template-5 input[type="text"]:focus,
 .fpsml-template-5 input[type="email"]:focus,
+.fpsml-template-5 input[type="url"]:focus,
+.fpsml-template-5 .fpsml-custom-field-select select:focus,
 .fpsml-template-5 textarea:focus{
     border:solid 1px rgba(0,0,0,.14);
 }

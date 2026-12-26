@@ -5,7 +5,7 @@ Tags: frontend posting, frontend post, guest posting, user post, anonymous post
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 1.3.8
+Stable tag: 1.3.9
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -112,6 +112,12 @@ Search the [WordPress.org support forum](https://wordpress.org/support/plugin/fr
 9. Frontend Post Submission Backend Security Settings
 
 == Changelog ==
+
+= 1.3.9 =
+* Added an optional Review Before Submission step for the post title, content and excerpt. Existing forms keep their current submission flow unless you enable it.
+* Fixed the guest post demo link and clarified that the member dashboard requires sign-in.
+* Match custom dropdowns and URL focus styling to all five form templates.
+* Improve radio and checkbox touch targets and keyboard focus. Associate custom field labels, required indicators and validation messages with their controls.
 
 = 1.3.8 =
 * Added dropdown, checkbox, radio, email, and URL custom fields to Lite.
@@ -258,6 +264,9 @@ Search the [WordPress.org support forum](https://wordpress.org/support/plugin/fr
 * Initial Commit to Repository
 
 == Upgrade Notice ==
+= 1.3.9 =
+Improves custom field styling and fixes the guest demo link. Enable Review Before Submission in your form settings to preview post text.
+
 = 1.3.8 =
 Adds five custom field types and improves the admin layout. Includes a security update for frontend post submissions.
 

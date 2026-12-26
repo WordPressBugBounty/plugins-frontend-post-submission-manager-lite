@@ -55,13 +55,13 @@
         <h2 class="fpsml-title">Check our Demos</h2>
         <div class="fpsml-demo-card-wrap">
             <div class="fpsml-demo-card">
-                <a href="<?php echo esc_url($this->demo_url($placement . '_guest', 'submit-post/')); ?>">
+                <a href="<?php echo esc_url($this->demo_url($placement . '_guest', 'guest-post-form/')); ?>">
                     <div class="fpsm-demo-icon-wrap">
                         <img loading="lazy" src="<?php echo esc_url(FPSML_URL . '/assets/images/setting.svg'); ?>" />
                     </div>
                     <div>
-                        <h5>Submit a Post</h5>
-                        <p>Frontend Demo</p>
+                        <h5><?php esc_html_e('Submit a Guest Post', 'frontend-post-submission-manager-lite'); ?></h5>
+                        <p><?php esc_html_e('No sign-in required', 'frontend-post-submission-manager-lite'); ?></p>
                     </div>
 
                 </a>
@@ -84,8 +84,8 @@
                         <img loading="lazy" src="<?php echo esc_url(FPSML_URL . '/assets/images/frontend.svg'); ?>" />
                     </div>
                     <div>
-                        <h5>Frontend Dashboard</h5>
-                        <p>User Dashboard Demo</p>
+                        <h5><?php esc_html_e('Member Dashboard', 'frontend-post-submission-manager-lite'); ?></h5>
+                        <p><?php esc_html_e('Sign-in required', 'frontend-post-submission-manager-lite'); ?></p>
                     </div>
 
                 </a>

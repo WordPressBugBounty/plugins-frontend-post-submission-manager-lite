@@ -274,6 +274,108 @@ jQuery(document).ready(function ($) {
 
     });
 
+    $('.fpsml-front-form').each(function () {
+        var form = this;
+        var panel = form.querySelector('.fpsml-review');
+        var keys = ['post_title', 'post_content', 'post_excerpt'];
+        function reviewField(key) {
+            var field = form.elements.namedItem(key);
+            return field && !field.disabled && (field.type === 'text' || field.type === 'textarea') ? field : null;
+        }
+        if (!panel || !keys.some(reviewField)) {
+            return;
+        }
+        var buttons = Array.from(form.querySelectorAll('.fpsml-has-submit-btn input[type="submit"]'));
+        var confirm = panel.querySelector('.fpsml-review-confirm');
+        var selected = null;
+        var sending = false;
+        function visualEditor(field) {
+            var editor = field && field.id && window.tinymce && window.tinymce.get(field.id);
+            return editor && !editor.isHidden() ? editor : null;
+        }
+        var labels = buttons.map(function (button) {
+            return button.value;
+        });
+        buttons.forEach(function (button, index) {
+            button.value = panel.dataset.reviewLabel + (buttons.length > 1 ? ': ' + labels[index] : '');
+        });
+
+        function edit() {
+            panel.hidden = true;
+            form.classList.remove('fpsml-reviewing');
+            panel.querySelector('dl').textContent = '';
+            selected.focus();
+            selected = null;
+        }
+        panel.querySelector('.fpsml-review-back').addEventListener('click', edit);
+        panel.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && selected) {
+                event.preventDefault();
+                edit();
+            }
+        });
+        confirm.addEventListener('click', function () {
+            if (!selected || selected.disabled || selected.form !== form) {
+                return;
+            }
+            var editor = visualEditor(form.elements.namedItem('post_content'));
+            if (editor) {
+                editor.save();
+            }
+            var button = selected;
+            edit();
+            // Use the original control for native validation, status and the existing AJAX handler.
+            sending = true;
+            form.classList.add('fpsml-confirming');
+            try {
+                button.click();
+            } finally {
+                sending = false;
+                form.classList.remove('fpsml-confirming');
+            }
+        });
+        form.addEventListener('submit', function (event) {
+            if ($(form).data('fpsml-review-pending')) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                return;
+            }
+            if (sending) {
+                return;
+            }
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            if (selected) {
+                return;
+            }
+            selected = event.submitter || buttons.find(function (button) { return !button.disabled; });
+            if (buttons.indexOf(selected) < 0) {
+                selected = null;
+                return;
+            }
+            confirm.textContent = labels[buttons.indexOf(selected)];
+            var list = panel.querySelector('dl');
+            list.textContent = '';
+            keys.forEach(function (key) {
+                var field = reviewField(key);
+                if (!field) {
+                    return;
+                }
+                var label = form.querySelector('[data-field-key="' + key + '"] label');
+                var term = document.createElement('dt');
+                var description = document.createElement('dd');
+                term.textContent = label ? label.textContent : '';
+                var editor = key === 'post_content' && visualEditor(field);
+                var value = editor ? editor.getContent({ format: 'text' }) : field.value;
+                description.textContent = value.trim() ? value : panel.dataset.emptyLabel;
+                list.append(term, description);
+            });
+            form.classList.add('fpsml-reviewing');
+            panel.hidden = false;
+            panel.querySelector('h2').focus();
+        }, true);
+    });
+
     $('body').on('submit', '.fpsml-front-form', function (e) {
         e.preventDefault();
         var selector = $(this);
@@ -295,8 +397,17 @@ jQuery(document).ready(function ($) {
             }
         });
         var form_data = selector.serialize();
+        var reviewed = selector.hasClass('fpsml-confirming');
+        if (reviewed) {
+            selector.data('fpsml-review-pending', true).attr('aria-busy', 'true');
+        }
         $.ajax({
             type: 'post',
+            complete: function () {
+                if (reviewed) {
+                    selector.removeData('fpsml-review-pending').removeAttr('aria-busy');
+                }
+            },
             url: fpsml_js_obj.ajax_url,
             data: {
                 action: 'fpsml_form_process',
@@ -306,11 +417,24 @@ jQuery(document).ready(function ($) {
             beforeSend: function (xhr) {
                 selector.find('.fpsml-form-message').slideUp();
                 selector.find('.fpsml-error').slideUp();
+                selector.find('.fpsml-basic-control, .fpsml-basic-options').removeAttr('aria-invalid')
+                    .closest('.fpsml-field-wrap').find('.fpsml-error').empty();
                 selector.find('.fpsml-ajax-loader').show();
             },
             success: function (data, textStatus, jqXHR) {
                 selector.find('.fpsml-ajax-loader').hide();
-                data = $.parseJSON(data);
+                if (typeof data === 'string') {
+                    try {
+                        data = JSON.parse(data);
+                    } catch (error) {
+                        data = null;
+                    }
+                }
+                if (!data || (typeof data.status !== 'number' && typeof data.status !== 'string')) {
+                    selector.find('.fpsml-form-message').removeClass('fpsml-form-success').addClass('fpsml-form-error')
+                        .text('Submission not confirmed. Please retry.').slideDown('slow');
+                    return;
+                }
                 if (data.status == 200) {
                     selector.find('.fpsml-form-message').removeClass('fpsml-form-error').addClass('fpsml-form-success').html(data.message).slideDown('slow');
                     if (selector.find('.fpsml-edit-post-id').length == 0) {
@@ -331,7 +455,8 @@ jQuery(document).ready(function ($) {
                         var error_details = data.error_details;
                         for (var field_key in error_details) {
                             if (selector.find('[data-field-key="' + field_key + '"] .fpsml-error').length > 0) {
-                                selector.find('[data-field-key="' + field_key + '"] .fpsml-error').html(error_details[field_key]).slideDown('slow');
+                                selector.find('[data-field-key="' + field_key + '"] .fpsml-error').html(error_details[field_key]).slideDown('slow')
+                                    .closest('.fpsml-field-wrap').find('.fpsml-basic-control, .fpsml-basic-options').attr('aria-invalid', 'true');
                             } else {
                                 selector.find('[data-field-key="' + field_key + '"]').append('<div class="fpsml-error">' + error_details[field_key] + '</div>');
                             }
@@ -362,7 +487,12 @@ jQuery(document).ready(function ($) {
     $('body').on('input', '.fpsml-front-form input[type="email"], .fpsml-front-form input[type="url"]', function () {
         $(this).closest('.fpsml-field-wrap').find('.fpsml-error').slideUp('fast');
     });
-    $('body').on('click', '.fpsml-front-form input[type="checkbox"], .fpsml-front-form select,.fpsml-front-form input[type="radio"]', function () {
+    $('body').on('input change', '.fpsml-front-form .fpsml-basic-control, .fpsml-front-form .fpsml-basic-options input', function () {
+        var field = $(this).closest('.fpsml-field-wrap');
+        field.find('.fpsml-basic-control, .fpsml-basic-options').removeAttr('aria-invalid');
+        field.find('.fpsml-error').stop(true, true).empty().hide();
+    });
+    $('body').on('click', '.fpsml-front-form input[type="checkbox"], .fpsml-front-form select:not(.fpsml-basic-control),.fpsml-front-form input[type="radio"]', function () {
 
         $(this).closest('.fpsml-field-wrap').find('.fpsml-error').slideUp('fast');
     });

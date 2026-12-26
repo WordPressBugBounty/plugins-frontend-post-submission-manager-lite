@@ -28,6 +28,10 @@ $form_alias_class = 'fpsml-alias-' . $form_row->form_alias;
                 // If field is enabled from the backend
                 if (!empty($field_details['show_on_form'])) {
                     $field_class = $fpsml_library_obj->generate_field_class($field_key);
+                    $basic_field = 'custom_field.php' === $field_file && FPSML_Library::is_basic_custom_field($field_details['field_type'] ?? '');
+                    $control_id = $basic_field ? wp_unique_id('fpsml-control-') : '';
+                    $option_group = $basic_field && in_array($field_details['field_type'], array('checkbox', 'radio'), true);
+                    $basic_required = $basic_field && !empty($field_details['required']);
                     if ($fpsml_library_obj->is_taxonomy_key($field_key)) {
                         $field_type = $field_details['field_type'];
                         $field_type_class = ' fpsml-taxonomy-' . $field_type;
@@ -39,7 +43,10 @@ $form_alias_class = 'fpsml-alias-' . $form_row->form_alias;
                     }
                     ?>
                     <div class="fpsml-field-wrap<?php echo esc_attr($field_type_class); ?> <?php echo esc_attr($field_class); ?>" data-field-key="<?php echo esc_attr($field_key); ?>">
-                        <label><?php echo (!empty($field_details['field_label'])) ? esc_html($field_details['field_label']) : ''; ?></label>
+                        <label<?php if ($basic_field) : ?> id="<?php echo esc_attr($control_id); ?>-label"<?php if (!$option_group) : ?> for="<?php echo esc_attr($control_id); ?>"<?php endif; endif; ?>>
+                            <?php echo esc_html($field_details['field_label'] ?? ''); ?>
+                            <?php if ($basic_required) : ?><span class="fpsml-required-note">(<?php esc_html_e('Required', 'frontend-post-submission-manager-lite'); ?>)</span><?php endif; ?>
+                        </label>
                         <div class="fpsml-field">
                             <?php
                             include(FPSML_PATH . '/includes/views/frontend/form-fields/front-' . $field_file);
@@ -50,7 +57,7 @@ $form_alias_class = 'fpsml-alias-' . $form_row->form_alias;
                             }
                             ?>
                         </div>
-                        <div class="fpsml-error"></div>
+                        <div class="fpsml-error"<?php if ($basic_field) : ?> id="<?php echo esc_attr($control_id); ?>-error" aria-live="polite"<?php endif; ?>></div>
                     </div>
                     <?php
                 }
@@ -96,4 +103,14 @@ $form_alias_class = 'fpsml-alias-' . $form_row->form_alias;
         </div>
     </div>
     <div class="fpsml-form-message fpsml-display-none"></div>
+    <?php if (!empty($form_details['basic']['review_before_submit'])) { ?>
+        <section class="fpsml-review" hidden data-empty-label="<?php esc_attr_e('Not provided', 'frontend-post-submission-manager-lite'); ?>" data-review-label="<?php esc_attr_e('Review post', 'frontend-post-submission-manager-lite'); ?>">
+            <h2 tabindex="-1"><?php esc_html_e('Review your post', 'frontend-post-submission-manager-lite'); ?></h2>
+            <dl></dl>
+            <div class="fpsml-review-actions">
+                <button type="button" class="fpsml-review-back"><?php esc_html_e('Back to edit', 'frontend-post-submission-manager-lite'); ?></button>
+                <button type="button" class="fpsml-review-confirm"></button>
+            </div>
+        </section>
+    <?php } ?>
 </form>

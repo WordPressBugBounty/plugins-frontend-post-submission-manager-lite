@@ -11,6 +11,13 @@ $basic_settings = (!empty($form_details['basic'])) ? $form_details['basic'] : ar
         </div>
     </div>
     <div class="fpsml-field-wrap">
+        <label for="fpsml-review-before-submit"><?php esc_html_e('Review before submission', 'frontend-post-submission-manager-lite'); ?></label>
+        <div class="fpsml-field">
+            <input type="checkbox" id="fpsml-review-before-submit" name="form_details[basic][review_before_submit]" value="1" <?php checked(!empty($basic_settings['review_before_submit'])); ?> aria-describedby="fpsml-review-help" />
+            <p id="fpsml-review-help" class="description"><?php esc_html_e('Let contributors check their title, post text and excerpt before submitting.', 'frontend-post-submission-manager-lite'); ?></p>
+        </div>
+    </div>
+    <div class="fpsml-field-wrap">
         <label><?php esc_html_e('Form Title', 'frontend-post-submission-manager-lite'); ?></label>
         <div class="fpsml-field">
             <input type="text" name="form_title" value="<?php echo esc_attr($form_row->form_title); ?>" />
